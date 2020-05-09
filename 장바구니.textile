@@ -1,3 +1,5 @@
+- 경로 src/main/java/com/kh/ot/cart/controller/CartController.java
+- 경로 src/main/webapp/WEP-INF/views/cart.jsp
 
 Cart
 ● JS
