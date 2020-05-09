@@ -1,3 +1,6 @@
+- 경로 src/main/java/com/kh/ot/member/controller/MemberController.java
+- 경로 src/main/webapp/WEP-INF/views/findId.jsp
+- 경로 src/main/webapp/WEP-INF/views/findPassword.jsp<br><br>
 Find Id<br>
 ● JS<br>
 <pre><code>   $('#findid').click(function(){
