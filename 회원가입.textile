@@ -1,5 +1,10 @@
+- 경로 src/main/java/com/kh/ot/member/controller/MemberController.java
+- 경로 src/main/webapp/WEP-INF/views/join.jsp
+
 Join Member
 ● JS
+
+
 <pre><code>
   <script>
     $('#memPwd1').change(function(){
