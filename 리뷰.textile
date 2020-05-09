@@ -1,3 +1,7 @@
+- 경로 src/main/java/com/kh/ot/review/controller/ReviewController.java
+- 경로 src/main/webapp/WEP-INF/views/review.jsp
+
+
 Review
 
 ● JS
