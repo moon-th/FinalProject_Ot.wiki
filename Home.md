@@ -1,7 +1,7 @@
 # 주요기능
 * [로그인](https://github.com/moon-th/FinalProject_Ot/wiki/%EB%A1%9C%EA%B7%B8%EC%9D%B8)(암호화/복호화)
 * [아아디/비밀번호찾기](https://github.com/moon-th/FinalProject_Ot/wiki/%EC%95%84%EC%9D%B4%EB%94%94-%EB%B9%84%EB%B0%80%EB%B2%88%ED%98%B8-%EC%B0%BE%EA%B8%B0)(이메일 인증)
-*[회원가입](https://github.com/moon-th/FinalProject_Ot/wiki/%ED%9A%8C%EC%9B%90%EA%B0%80%EC%9E%85)
+* [회원가입](https://github.com/moon-th/FinalProject_Ot/wiki/%ED%9A%8C%EC%9B%90%EA%B0%80%EC%9E%85)
 * 출석체크(캘린더)
 * 상품게시판
 * 장바구니 및 상품구매
