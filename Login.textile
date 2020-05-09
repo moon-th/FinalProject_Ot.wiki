@@ -1,7 +1,9 @@
-`  @RequestMapping(value="login.do",method=RequestMethod.POST)
-	  public void login(String id, String pwd, HttpServletResponse response,HttpSession session) throws IOException{
+ Login
 
-	  String msg = "";
+ <pre><code>@RequestMapping(value="login.do",method=RequestMethod.POST)
+	  public void login(String id, String pwd, HttpServletResponse response,HttpSession session) throws IOException{
+	  
+          String msg = "";
           //ajax를 이용하여 리스폰스로 응답
 	  PrintWriter out = response.getWriter();
 	  Member m = mService.loginMember(id, pwd);	  
@@ -37,4 +39,4 @@
 			  msg="fail";
 		  }
 		  out.print(msg);
-	  }`
+	  }</code></pre>
