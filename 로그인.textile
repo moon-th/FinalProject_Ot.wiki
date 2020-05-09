@@ -1,3 +1,4 @@
+경로 src/main/java/com/kh/ot/member/controller/MemberController.java
  Login
 
  <pre><code>@RequestMapping(value="login.do",method=RequestMethod.POST)
