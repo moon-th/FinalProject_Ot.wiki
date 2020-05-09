@@ -1,0 +1,499 @@
+
+Chating
+
+● NODE JS
+<pre><code>
+/* index.js */
+var mongoose = require('mongoose');
+mongoose.connect('mongodb://localhost:27017/admin'); // 기본 설정에 따라 포트가 상이 할 수 있습니다.
+var db = mongoose.connection;
+db.on('error', console.error.bind(console, 'connection error:'));
+db.once('open', function callback () {
+	console.log("mongo db connection OK.");
+});
+
+
+
+var app = require('express')();
+var http = require('http').Server(app);
+var io = require('socket.io')(http);
+
+var chatSchema = new mongoose.Schema({
+  userId : String,
+  message : Array,
+  Time : Array,
+  type : Array,
+  count : Array
+
+})
+
+var chat = mongoose.model('chat',chatSchema);
+
+io.on('connection', function (socket) {
+    console.log('한명의 유저가 접속을 했습니다.');
+    
+    
+socket.on('disconnect', function () {
+    console.log('한명의 유저가 접속해제를 했습니다.');
+});
+
+
+socket.on('login_member',function(data){
+
+  chat.find({userId:data.id},function(err,chats){
+    if(err){
+         console.log("에러다")
+    }else{
+      console.log(chats);
+        if(!chats.length){
+          chat.create({userId:data.id,message:[],Time:[]
+          ,count:[] ,type:"user"},function(err){
+            if(err) {
+              console.log("chat 생성실패")
+            }
+         })  
+      }   
+   }
+  }); 
+ 
+ 
+
+});
+ 
+socket.on('send_msg', function (data) {
+  console.log(data.id);
+
+  chat.updateMany({userId:data.id},
+    {$push :{message :data.msg}},function(err){
+      if(err){
+        console.log("업데이트 실패")
+      }
+    });
+    
+  chat.updateMany({userId:data.id},
+    {$push :{Time :data.Time}},function(err){
+      if(err){
+        console.log("업데이트 실패")
+      }
+    });
+    chat.updateMany({userId:data.id},
+      {$push :{type :data.type}},function(err){
+        if(err){
+          console.log("업데이트 실패")
+        }
+      });
+
+  if(data.type=="user"){
+      chat.updateMany({userId:data.id},
+        {$push :{count :1}},function(err){
+          if(err){
+            console.log("업데이트 실패")
+          }
+        }); 
+      }
+
+
+//콘솔로 출력을 한다.
+  console.log(data);
+//다시, 소켓을 통해 이벤트를 전송한다.
+  io.emit('send_msg', data);
+
+  chat.find({},function(err,chats){
+	  if(err){
+	       console.log("에러다")
+	  }else{
+	 console.log(chats);
+	io.emit('chats',chats);
+	     }
+	  });
+});
+
+chat.find({},function(err,chats){
+  if(err){
+       console.log("에러다")
+     }else{
+    	 console.log(chats);
+    	io.emit('chats',chats);
+  	     }
+});
+   
+//어드민 아이디 클릭시 대화내용 가져오기
+socket.on("userId",function(data){
+	chat.find({userId:data},function(err,chatOne){
+		  if(err){
+		       console.log("에러다")
+		     }else{
+		    	 console.log(chatOne);
+		    	io.emit('chatOne',chatOne);
+          }          
+  });
+
+  chat.updateOne({userId:data},
+    {$unset :{count :1}},function(err){
+      if(err){
+        console.log("업데이트 실패")
+      }
+    }); 
+    chat.find({},function(err,chats){
+      if(err){
+           console.log("에러다")
+      }else{
+     console.log(chats);
+    io.emit('chats',chats);
+         }
+      });
+
+  
+
+});
+//고객화면 대화리스트 가져오기
+socket.on("userId2",function(data){
+	
+	chat.find({userId:data},function(err,chatOne){
+		  if(err){
+		       console.log("에러다")
+		     }else{
+		    	 console.log(chatOne);
+		    	io.emit('chatOne2',chatOne);
+          }          
+  });
+
+});
+
+});
+http.listen(82, function () {
+    console.log('listening on *:82');
+});</code></pre>
+
+● JS
+ -user
+<pre><code>
+  <script>
+	$(document).ready(function(){
+		
+		var socket = io("http://localhost:82");
+	
+		if("${ !empty sessionScope.loginMember}" && "${loginMember.memId}" !='') {
+			socket.emit("login_member", {id:"${loginMember.memId}"})
+		}
+
+		 $('#addChat').click(function(){
+			 
+				if(!$('#chatContent').val()==""){
+	   	 
+			var today = new Date();   
+			var hours = today.getHours(); // 시
+			var minutes = today.getMinutes();  // 분
+			  var ampm = hours >= 12 ? 'pm' : 'am';
+			  hours = hours % 12;
+			  hours = hours ? hours : 12; // the hour '0' should be '12'
+			  minutes = minutes < 10 ? '0'+minutes : minutes;
+			  var strTime = ampm + ' '+hours + ' : ' + minutes;
+			
+			var content = document.getElementById('chatContent').value;
+		//내가 말한 내용 + 보낼내용
+			  $('#chatList').append('<div align="right" style="text-align: right;"><span style="font-size:12px; margin-right: 10px">나</span>'+
+                      '<div style="display:flex; margin-left:4.5%;">'+
+                      '<span style="font-size:7px;margin-left:55px;margin-top: auto;">'+strTime+'</span>'+
+                      '<div style="text-align: left; width: 270px;margin-left:3.5%;margin-top: 1%;margin-bottom: 1%;background: aliceblue;border-radius: 10px;">' +
+                      '<pre style="color:black;word-break:break-all;word-wrap:break-word;white-space:pre-wrap;font-size:12px;background:none;'+
+                      'margin-left:3%;margin-top:3%;border:none;">'+content+'</pre>'+
+                      '</div>'+
+                      '</div>' + 
+                      '</div>')
+              $('#chatList').scrollTop($('#chatList')[0].scrollHeight)
+                      
+			
+			socket.emit("send_msg", {id:"${loginMember.memId}",msg:content,Time:strTime,type:"user"});
+		
+			document.getElementById('chatContent').value = "";
+			
+	                          
+				}
+		});
+		//소켓 서버로 부터 send_msg를 통해 이벤트를 받을 경우 
+			socket.on('send_msg', function(data) {
+				if(data.id == "${loginMember.memId}"){
+					if(data.type == "admin"){	
+				
+				 $('#chatList').append('<div>'+ 
+                 '<span style="font-size:12px; margin-left: 18px">상담사</span>'+
+                 '<div style="display:flex">'+
+                 '<div style="color:black;width:270px;border-radius: 10px;background:white;margin-left:3.5%;margin-top:1%;">'+
+                 '<pre  style="resize:none; font-size:12px;background:none;'+
+                 'margin-left:3%;margin-top:3%;border:none;">'+data.msg+'</pre>'+
+                  '</div>'+
+                  '<span style="font-size:7px;margin-left:15px;margin-top: auto;">'+data.Time+'</span>'+
+                  '</div>'+
+                  '</div>')
+			    }
+				}
+			});
+	});
+	
+
+	
+	</script>
+	
+	
+	<script>
+	function keyevent(){
+	
+		if(event.keyCode==13){addChat();}
+
+	}
+	function reviewReply(){
+		
+		if(event.keyCode==13){addChat();}
+
+	}
+	var check = true
+	
+	$('.chatBtn').click(function(e){
+		
+			   $('#chat_container').css('display','block');
+			   
+				var socket = io("http://localhost:82");
+			   
+			       userId = "${loginMember.memId}";
+				//클릭한 아이디 서버로 보내기
+				socket.emit("userId2",userId);
+				//몽고디비에서 find한 값 가져오기
+				
+				
+				socket.on("chatOne2",function(chatOne){
+					if(chatOne[0].userId == userId){
+					console.log("chatOne : "+chatOne)
+				var chatList="";
+				for(var i=1;i<chatOne[0].message.length;i++){
+					if(chatOne[0].type[i] == "user"){
+					
+					 var chat='<div align="right" style="text-align: right;"><span style="font-size:12px; margin-right: 10px">'+chatOne[0].userId+'</span>'+
+		                     '<div style="display:flex; margin-left:4.5%;">'+
+		                     '<span style="font-size:7px;margin-left:55px;margin-top: auto;">'+chatOne[0].Time[i]+'</span>'+
+		                     '<div style="text-align: left; width: 270px;margin-left:3.5%;margin-top: 1%;margin-bottom: 1%;background: aliceblue;border-radius: 10px;">' +
+		                     '<pre style="color:black;word-break:break-all;word-wrap:break-word;white-space:pre-wrap;font-size:12px;background:none;'+
+		                     'margin-left:3%;margin-top:3%;border:none;">'+chatOne[0].message[i]+'</pre>'+
+		                     '</div>'+
+		                     '</div>' + 
+		                     '</div>'; 
+		             
+					}else if(chatOne[0].type[i] == "admin"){
+						var chat='<div>'+ 
+							     '<span style="font-size:12px; margin-left: 18px">상담사</span>'+
+							     '<div style="display:flex">'+
+							     '<div style="color:black;width:270px;border-radius: 10px;background:white;margin-left:3.5%;margin-top:1%;">'+
+							     '<pre  style="resize:none; font-size:12px;background:none;'+
+							     'margin-left:3%;margin-top:3%;border:none;word-break:break-all;word-wrap:break-word;white-space:pre-wrap;">'+chatOne[0].message[i]+'</pre>'+
+							     '</div>'+
+							     '<span style="font-size:7px;margin-left:15px;margin-top: auto;">'+chatOne[0].Time[i]+'</span>'+
+							     '</div>'+
+							     '</div>'
+					}
+				     chatList += chat;
+				}
+					}
+				
+				   $('#chatList').html(chatList);
+			 $('#chat-box').scrollTop($('#chat-box')[0].scrollHeight)
+				});
+		e.stopPropagation();
+		if(check == true){
+		$('#chat_container').fadeIn(100);
+		check=false;
+		}else{
+		$('#chat_container').fadeOut(100);
+		check=true;
+		}
+			
+	});
+	
+	</script>
+</code></pre>
+● JS
+ -admin
+<pre><code>
+  <script>
+// 소켓 접속시 채팅 회원리스트 불러오기
+   $(document).ready(function(){
+	   var socket = io("http://192.168.20.3:82");	
+	   
+	   socket.on('chats', function(data){
+		   console.log(data);
+		   
+	var userList="";	   
+		   
+	for(var i=0;i<data.length;i++){
+		
+		var last = data[i].message.length-1;
+		   if(last > -1){
+			   
+ 		 var user = '<li style="padding: 2%;">'+
+				   '<div style="display:flex">'+
+				  '<img src="/ot/resources/images/icons/user.png" alt="회원사진" class="user-icon">'+
+				  '<div style="width: 70%;">'+                
+			  	  '<button  onclick="chatBtn(this)" style="margin-left: 4%; font-weight: bold;">'+data[i].userId+'</button>'+
+			  	  '<p class="user-text"  style="margin-left: 5%;">'+data[i].message[last]+'</p>'+
+			  	  '</div>'+
+			  	  '<div>'+
+			  	  	'<p style="margin-bottom: 22%;">'+data[i].Time[last]+'</p>'+
+			  	  	'<p class="massege-count">'+data[i].count.length+'</p>'+
+			  	  '</div>'+
+			  	'</div>'+
+			 	'</li>';
+ 		 userList += user;
+		   }
+    }
+		$('#chat-user').html(userList)   
+	
+		
+	 	 });
+   });
+   
+  </script>
+	
+<script>
+	
+	var check = true
+	
+	
+	$('#chat-icon').click(function(){
+		if(check == true){
+		$('#chat-list').fadeIn(100);;	
+		check=false;
+		}else{
+			$('#chat-list').fadeOut(100);		
+		check=true;
+		}	
+		
+	})
+	$('#chatlist-close').click(function(){
+		$('#chat-list').fadeOut(100);		
+		check=true;
+	})
+	
+	/* function keyevent(){
+	
+		if(event.keyCode==13){addChat();}
+	} */
+	$('#chat-close').click(function(){
+		$('#chat_container').css('display','none');
+		
+	});
+	
+</script>
+	
+ <script>
+   
+   //아이디별 채팅 리스트 가져오기
+   		var userId ='';
+   
+   function chatBtn(en){
+	   $('#chat_container').css('display','block');
+	   
+		var socket = io("http://192.168.20.3:82");
+	   
+	       userId = $(en).text();
+		//클릭한 아이디 서버로 보내기
+		socket.emit("userId",userId);
+		//몽고디비에서 find한 값 가져오기
+		socket.on("chatOne",function(chatOne){
+			console.log("chatOne : "+chatOne)
+		var chatList="";
+		for(var i=0;i<chatOne[0].message.length;i++){
+			if(chatOne[0].type[i] == "user"){
+			
+			 var chat='<div align="right" style="text-align: right;"><span style="font-size:12px; margin-right: 10px">'+chatOne[0].userId+'</span>'+
+                     '<div style="display:flex; margin-left:4.5%;">'+
+                     '<span style="font-size:7px;margin-left:55px;margin-top: auto;">'+chatOne[0].Time[i]+'</span>'+
+                     '<div style="text-align: left; width: 270px;margin-left:3.5%;margin-top: 1%;margin-bottom: 1%;background: aliceblue;border-radius: 10px;">' +
+                     '<pre style="color:black;word-break:break-all;word-wrap:break-word;white-space:pre-wrap;font-size:12px;background:none;'+
+                     'margin-left:3%;margin-top:3%;border:none;">'+chatOne[0].message[i]+'</pre>'+
+                     '</div>'+
+                     '</div>' + 
+                     '</div>'; 
+             
+			}else if(chatOne[0].type[i] == "admin"){
+				var chat='<div>'+ 
+					     '<span style="font-size:12px; margin-left: 18px">상담사</span>'+
+					     '<div style="display:flex">'+
+					     '<div style="color:black;width:270px;border-radius: 10px;background:white;margin-left:3.5%;margin-top:1%;">'+
+					     '<pre  style="resize:none; font-size:12px;background:none;'+
+					     'margin-left:3%;margin-top:3%;border:none;word-break:break-all;word-wrap:break-word;white-space:pre-wrap;">'+chatOne[0].message[i]+'</pre>'+
+					     '</div>'+
+					     '<span style="font-size:7px;margin-left:15px;margin-top: auto;">'+chatOne[0].Time[i]+'</span>'+
+					     '</div>'+
+					     '</div>'
+			}
+		     chatList += chat;
+		}
+		
+		   $('#chat-box').html(chatList);
+	 $('#chat-box').scrollTop($('#chat-box')[0].scrollHeight)
+		});
+   };
+   
+   $(document).ready(function(){
+	   var socket = io("http://192.168.20.3:82");	
+	   
+	   socket.on('send_msg', function(data){
+		   console.log(data)
+		 if(userId == data.id && data.type == "user"){
+			 // 타입이 user인 data만 받아오기
+			 $('#chat-box').append('<div align="right" style="text-align: right;"><span style="font-size:12px; margin-right: 10px">'+data.id+'</span>'+
+                '<div style="display:flex; margin-left:4.5%;">'+
+                '<span style="font-size:7px;margin-left:55px;margin-top: auto;">'+data.Time+'</span>'+
+                '<div style="text-align: left; width: 270px;margin-left:3.5%;margin-top: 1%;margin-bottom: 1%;background: aliceblue;border-radius: 10px;">' +
+                '<pre style="color:black;word-break:break-all;word-wrap:break-word;white-space:pre-wrap;font-size:12px;background:none;'+
+                'margin-left:3%;margin-top:3%;border:none;">'+data.msg+'</pre>'+
+                '</div>'+
+                '</div>'+
+                '</div>'); 
+			    $('#chat-box').scrollTop($('#chat-box')[0].scrollHeight)
+			 }
+	   	});
+	   });
+	   
+  $('#chat_exit').click(function(){
+	  $('#chat_container').css('display','none');
+  });
+  
+ 
+$(document).ready(function(){
+	var socket = io("http://192.168.20.3:82");
+	
+	
+	 $('#addChat').click(function(){
+	 
+		if(!$('#chatContent').val()==""){
+	 
+	var today = new Date();   
+	var hours = today.getHours(); // 시
+	var minutes = today.getMinutes();  // 분
+	  var ampm = hours >= 12 ? 'pm' : 'am';
+	  hours = hours % 12;
+	  hours = hours ? hours : 12; // the hour '0' should be '12'
+	  minutes = minutes < 10 ? '0'+minutes : minutes;
+	  var strTime = ampm + ' '+hours + ' : ' + minutes;
+	
+	var content = document.getElementById('chatContent').value;
+	//내가 보내는 내용 + 서버로 보내기
+     $('#chat-box').append('<div>'+ 
+     '<span style="font-size:12px; margin-left: 18px">상담사</span>'+
+     '<div style="display:flex">'+
+     '<div style="color:black;width:270px;border-radius: 10px;background:white;margin-left:3.5%;margin-top:1%;">'+
+     '<pre  style="resize:none; font-size:12px;background:none;'+
+     'margin-left:3%;margin-top:3%;border:none;word-break:break-all;word-wrap:break-word;white-space:pre-wrap;">'+content+'</pre>'+
+     '</div>'+
+     '<span style="font-size:7px;margin-left:15px;margin-top: auto;">'+strTime+'</span>'+
+     '</div>'+
+     '</div>')
+              $('#chat-box').scrollTop($('#chat-box')[0].scrollHeight)
+					 
+     socket.emit("send_msg", {id:userId,msg:content,Time:strTime,type:"admin"});
+		 document.getElementById('chatContent').value = "";
+		}
+     });
+});
+</script>
+</code></pre>
