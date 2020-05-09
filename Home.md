@@ -7,7 +7,7 @@
 * [장바구니 및 상품구매](https://github.com/moon-th/FinalProject_Ot/wiki/%EC%9E%A5%EB%B0%94%EA%B5%AC%EB%8B%88)
 * [리뷰](https://github.com/moon-th/FinalProject_Ot/wiki/%EB%A6%AC%EB%B7%B0)(좋아요/별점/댓글)
 * QnA게시판
-* 실시간 채팅
+* [실시간 채팅](https://github.com/moon-th/FinalProject_Ot/wiki/%EC%8B%A4%EC%8B%9C%EA%B0%84-%EC%B1%84%ED%8C%85)
 * 관리자 페이지 
 * 쿠폰 및 적립금
 
