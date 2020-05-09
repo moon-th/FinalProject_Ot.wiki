@@ -1,0 +1,168 @@
+Find Id<br>
+● JS<br>
+<pre><code>   $('#findid').click(function(){
+    	   
+    	   var $href = $(this).attr('href');
+	        layer_popup($href);
+    	  
+	        var birth_year = $('#birth_year').val();
+	        var birth_month = $('#birth_month').val();
+	        var birth_day = $('#birth_day').val();
+	        var memSsn = birth_year+","+birth_month+","+birth_day;
+	        
+	        $.ajax({
+    		  url : "findId.do",
+			  dataType:"json",
+    		  data : {memName : $('#memName').val(), memSsn : memSsn},
+    		  success : function(data){
+    			  console.log(data)
+    			  if(data.msg != "error"){
+    			 $('#check_ment').html(''+data.memName+'님의 아이디는 '+data.memId+'입니다.'); 	
+    			  }
+    			  else if(data.msg == "error"){
+    			  $('#check_ment').html('아이디가 존재하지 않습니다.'); 	
+    			  }
+    		  },
+    		  error : function(){
+    			  
+    		  }
+    	   });
+       });</code></pre>
+
+● JAVA<br>
+<pre><code>
+@RequestMapping("findId.do")
+	public void findId(HttpServletResponse response, String memName,String memSsn) throws IOException {
+
+		response.setContentType("application/json; charset=utf-8");
+		JSONObject job = new JSONObject();
+	     PrintWriter out = response.getWriter();
+	     Member m = mService.findId(memName, memSsn);
+	     if(m != null) {
+	    	 job.put("memName",m.getMemName());
+	    	 job.put("memId",m.getMemId());
+	     	}else {
+		    	 job.put("msg","error");
+	     	}
+	     		out.print(job);
+	}
+</code></pre>
+
+FIND PWD<br>
+● JS
+
+<pre><code>   $('#sendemail').click(function(){
+	   var $href = $(this).attr('href');
+        layer_popup($href);
+	  
+        $.ajax({
+		  url : "findpassword.do",
+		  data : {memName : $('#memName').val(), memId : $('#memId').val(), memEmail : $('#memEmail').val()},
+		  success : function(data){
+			  
+			  if(data != 'fail'){
+			 $('#check_ment').html('이메일로 인증문자가 발송되었습니다  <br>인증문자를 확인해 주세요.'); 	
+			 $('#check').css('display','block');
+			 $('#findpwd').css('display','block');
+			 passKey = data;
+			 }else{
+			  $('#check_ment').html('입력하신 정보를 확인해 주세요.'); 	
+			  }
+		  },
+		  error : function(){
+		  }
+	   });
+   });
+   $('#findpwd').click(function(){
+	   var $href = $(this).attr('href');
+	   
+	   if(passKey == $('#checktext').val()){
+		   location.href="changePwdView.do?memId="+$('#memId').val();
+	   }else{
+		   layer_popup($href);
+		   $('#check_ment').html("인증번호가 일치 하지 않습니다."); 	
+	   }
+	   
+   })</code></pre>
+
+● JAVA
+<pre><code>	@RequestMapping("findpassword.do")
+	public void findpassword(HttpServletResponse response,
+
+			String memName,String memEmail,String memId) throws IOException {
+
+	        //먼저 아이디로 회원정보를 받아오고 가져온 데이터에서 email값을 비교하여 존재하지 않으면 인증메일 보내지 못함
+	        Member m = mService.findpassword(memId,memName);
+
+		     PrintWriter out = response.getWriter();
+
+	        if(m==null || !m.getMemEmail().equals(memEmail))
+	        {
+	        	out.print("fail");
+	        }
+
+	                String host = "smtp.gmail.com";
+	                String user =  //자신의 계정
+	                String password = //자신의 패스워드
+
+	                //메일 받을 주소
+	                String to_email = m.getMemEmail();
+
+	                //SMTP 서버 정보를 설정한다.
+	                Properties props = new Properties();
+	                props.put("mail.smtp.host", host);
+	                props.put("mail.smtp.port", 465);
+	                props.put("mail.smtp.auth", "true");
+	                props.put("mail.smtp.ssl.enable", "true");
+
+	                //인증 번호 생성기
+	                StringBuffer temp =new StringBuffer();
+	                Random rnd = new Random();
+	                for(int i=0;i<10;i++)
+	                {
+	                    int rIndex = rnd.nextInt(3);
+	                    switch (rIndex) {
+	                    case 0:
+	                        // a-z
+	                        temp.append((char) ((int) (rnd.nextInt(26)) + 97));
+	                        break;
+	                    case 1:
+	                        // A-Z
+	                        temp.append((char) ((int) (rnd.nextInt(26)) + 65));
+	                        break;
+	                    case 2:
+	                        // 0-9
+	                        temp.append((rnd.nextInt(10)));
+	                        break;
+	                    }
+	                }
+	                String AuthenticationKey = temp.toString();
+	                System.out.println(AuthenticationKey);
+
+	                Session session = Session.getDefaultInstance(props, new javax.mail.Authenticator() {
+	                    protected PasswordAuthentication getPasswordAuthentication() {
+	                        return new PasswordAuthentication(user,password);
+	                    }
+	                });
+
+	                //email 전송
+	                try {
+	                    MimeMessage msg = new MimeMessage(session);
+	                    msg.setFrom(new InternetAddress(user, "Ot."));
+	                    msg.addRecipient(Message.RecipientType.TO, new InternetAddress(to_email));
+
+	                    //메일 제목
+	                    msg.setSubject("안녕하세요 Ot. 인증 메일입니다.");
+	                    //메일 내용
+	                    msg.setText("인증 번호는 :"+temp);
+
+	                    Transport.send(msg);
+	                    System.out.println("이메일 전송");
+
+	                }catch (Exception e) {
+	                    e.printStackTrace();
+	                }
+	               out.print(temp);
+	    }</code></pre>
+
+* 인증번호가 맞으면 비밀번호 갱신 페이지로 이동
