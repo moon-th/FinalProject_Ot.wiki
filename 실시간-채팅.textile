@@ -1,5 +1,6 @@
-- 경로 : src/main/webapp/resources/chat/server.js 
-- 경로 : 
+- 경로 src/main/webapp/resources/chat/server.js 
+- 경로 src/main/webapp/WEP-INF/views/footer.jsp
+- 경로 src/main/webapp/WEP-INF/views/admin/a_header.jsp 
 Chating
 
 ● NODE JS
