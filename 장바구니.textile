@@ -1,0 +1,674 @@
+
+Cart
+● JS
+
+<pre><code><script>
+<!-- 새로운 배송지 적용 스크립트 -->
+$('#delivery_ok').click(function(){
+
+			var adNo =$('#new_delivery').val();
+			
+			$.ajax({
+				url: "selectAdOne.do",
+				dataType:"json",
+				data : {adNo : adNo},
+				success : function(ad){
+					console.log(ad)
+					$('#userName-1').val(ad.ad.adReceiver);
+					var address = ad.ad.adAddress;
+					var addressArr = address.split(",");				
+					
+					var phone = ad.ad.adPhone
+					var phoneArr = phone.split("-");
+					
+					  $('#zipCode-1').val(addressArr[0]);
+					  $('#address1-1').val(addressArr[1]);
+					  $('#address2-1').val(addressArr[2]);
+					  
+					  $('#mobile2-1').val(phoneArr[1]);
+					  $('#mobile3-1').val(phoneArr[2]);
+					  var firstnum = document.getElementById('mobile1-1');
+
+				  		for(var i=0;  i < 10;i++){
+					 		if(firstnum.children[i].value == phoneArr[0]){
+					       		firstnum.children[i].selected = true;
+				    		}
+					 	}
+				  	
+				  		
+				},error : function(){
+					alert('배송지를 선택해 주세요')
+				}
+			}); 
+});
+
+</script>
+
+
+
+<!-- 금액관련 스크립트 -->
+	<script>
+
+	  var sum;
+	  var price;
+	  var point;
+	  var delivry = 2500;
+	 $('#pro_cart').click(function(){
+			//var pro_check = document.getElementsByName('pro_check');
+			var sumprice = document.getElementsByName('sumprice');
+			var pro_cart = document.getElementById('pro_cart');
+			sum=0;
+			for(var i=0;i<sumprice.length;i++){
+					if(pro_cart.checked==true){
+			     			sum += Number(sumprice[i].value);
+			}
+		}
+		    $('#sumprice').text(sum);
+
+			$('#allprice2').text(Number(sum)-Number($('#coupon-price').text())-Number($('#point').val()));
+			$('#allprice').text(Number(sum)-Number($('#coupon-price').text())-Number($('#point').val()));
+			$('#minusprice').text(Number($('#point').val())+Number($('#coupon-price').text()));
+			$('#minusprice2').text(Number($('#point').val())+Number($('#coupon-price').text()));
+			$('#resultPrice').text(Number(sum)-Number($('#coupon-price').text())-Number($('#point').val())+delivry);
+	 });
+
+	$('.pro_check').click(function(){
+		var pro_check = document.getElementsByName('pro_check');
+		var sumprice = document.getElementsByName('sumprice');
+		sum=0;
+		for(var i=0;i<sumprice.length;i++){
+				if(pro_check[i].checked==true){
+		     			sum += Number(sumprice[i].value);
+				}
+		}
+
+		console.log("sum : "+sum)
+	    $('#sumprice').text(sum);
+
+		$('#allprice2').text(Number(sum)-Number($('#coupon-price').text())-Number($('#point').val()));
+		$('#allprice').text(Number(sum)-Number($('#coupon-price').text())-Number($('#point').val()));
+		$('#minusprice').text(Number($('#point').val())+Number($('#coupon-price').text()));
+		$('#minusprice2').text(Number($('#point').val())+Number($('#coupon-price').text()));
+		$('#resultPrice').text(Number(sum)-Number($('#coupon-price').text())-Number($('#point').val())+delivry);
+	})
+
+	/*쿠폰사용 스크립트*/
+	 $('.mycoupon').click(function(){
+
+		 price = $(this).val();
+
+		$('#coupon-price').text(price);
+
+	})
+	$('.yg_btn_146').click(function(){
+		price=0;
+	     price = Number($('#coupon-price').text());
+		$('#coupon-point').val(price);
+		$('#orderdetail').css('display','none');
+
+
+		$('#allprice2').text(Number(sum)-Number($('#coupon-price').text())-Number($('#point').val()));
+		$('#allprice').text(Number(sum)-Number($('#coupon-price').text())-Number($('#point').val()));
+		$('#minusprice').text(Number($('#point').val())+Number($('#coupon-price').text()));
+		$('#minusprice2').text(Number($('#point').val())+Number($('#coupon-price').text()));
+		$('#resultPrice').text(Number(sum)-Number($('#coupon-price').text())-Number($('#point').val())+delivry);
+
+	});
+	$('.yg_btn_147').click(function(){
+		$('#orderdetail').css('display','none');
+	})
+
+		/*적립금사용 스크립트*/
+	 $('#pointdetail').click(function() {
+		 point =0;
+		 point = Number($('#point').val());
+
+		$('#allprice2').text(Number(sum)-Number($('#coupon-price').text())-Number($('#point').val()));
+		$('#allprice').text(Number(sum)-Number($('#coupon-price').text())-Number($('#point').val()));
+		$('#minusprice').text(Number($('#point').val())+Number($('#coupon-price').text()));
+		$('#minusprice2').text(Number($('#point').val())+Number($('#coupon-price').text()));
+		$('#resultPrice').text(Number(sum)-Number($('#coupon-price').text())-Number($('#point').val())+delivry);
+ 	});
+
+	$('.mycoupon').click(function(){
+		var cpmem_no=$(this).next().val();
+		$('#pay_usedcp').val(cpmem_no);
+	})
+		
+	$(function(){
+	if(Number("${loginMember.mem_point}") >= Number(2000)){
+			$('#point').css("background","white").removeAttr('readonly');
+	}else{
+			$('#point').css("background","#f3f3f3").attr('readonly',true);
+		}
+
+	})
+	
+
+	</script>
+<!-- 금액 관련 스트립트 -->
+
+
+<!-- 주소관련 스크립트 -->
+<script>
+
+$(function(){
+	
+	console.log($('#pro-price').text())
+
+	var address =new Array();
+	var phone = new Array();
+	var count=0
+	var count1=0
+	//주소 잘라서 정보 뿌리기
+	  "<c:forTokens items='${sessionScope.loginMember.memAddress}'  delims=','  var='address'>"
+	  	address[count] = "${address}"
+	  	count++;
+	  " </c:forTokens>"
+	  $('#zipCode').val(address[0])
+	  $('#address1').val(address[1])
+	  $('#address2').val(address[2])
+	  //폰번호 잘라서 정보 뿌리기
+	  "<c:forTokens items='${sessionScope.loginMember.memPhone}'  delims='-'  var='phone'>"
+	  phone[count1] = "${phone}"
+	  count1++;
+	  " </c:forTokens>"
+
+	   $('#mobile2').val(phone[1])
+	  $('#mobile3').val(phone[2])
+
+
+	 var firstnum = document.getElementById('mobile1');
+
+  		for(var i=0;  i < 10;i++){
+	 		if(firstnum.children[i].value == phone[0]){
+	       		firstnum.children[i].selected = true;
+    		}
+	 	}
+});
+
+$('#delivery').click(function(){
+	
+	console.log($('#pro-price').text())
+
+	var address =new Array();
+	var phone = new Array();
+	var count=0
+	var count1=0
+	$('#userName-1').val("${sessionScope.loginMember.memName}");
+	//주소 잘라서 정보 뿌리기
+	  "<c:forTokens items='${sessionScope.loginMember.memAddress}'  delims=','  var='address'>"
+	  	address[count] = "${address}"
+	  	count++;
+	  " </c:forTokens>"
+	  $('#zipCode-1').val(address[0])
+	  $('#address1-1').val(address[1])
+	  $('#address2-1').val(address[2])
+	  //폰번호 잘라서 정보 뿌리기
+	  "<c:forTokens items='${sessionScope.loginMember.memPhone}'  delims='-'  var='phone'>"
+	  phone[count1] = "${phone}"
+	  count1++;
+	  " </c:forTokens>"
+
+	   $('#mobile2-1').val(phone[1])
+	  $('#mobile3-1').val(phone[2])
+
+
+	 var firstnum = document.getElementById('mobile1-1');
+
+  		for(var i=0;  i < 10;i++){
+	 		if(firstnum.children[i].value == phone[0]){
+	       		firstnum.children[i].selected = true;
+    		}
+	 	}
+});
+
+	</script>
+<!-- 주소관련 스크립트 -->
+
+<!-- 아임포트 결제 API -->
+	<script>
+
+
+
+	$('#idMsg3').click(function(){
+		
+
+	 	var ord_receiver =$('#userName-1').val();
+		var ord_phone = ($('#mobile1-1').val()+"-"+$('#mobile2-1').val()+"-"+ $('#mobile3-1').val());
+		var ord_address = ($('#zipCode-1').val()+","+$('#address1-1').val()+","+$('#address2-1').val());
+		var ord_message = $('#omessage').val();
+		
+		var pay_usedcp =  Number($('#pay_usedcp').val());
+		var pay_point = Number($('#point').val()); 
+		var pay_category = $('input[name="pay_category"]:checked').val();
+		
+		var coupon_price = $('#coupon-price').text();
+		
+	 	var prdtArr = new Array();
+	 	var sizeArr = new Array();
+	 	var colorArr = new Array();
+	 	var countArr = new Array();
+		var sumpriceArr = new Array();
+		
+		
+	   var pro_check = document.getElementsByName('pro_check');
+	   var prdt_no = document.getElementsByName('prdt_no');
+	   var ord_size = document.getElementsByName('ord_size');
+	   var ord_color = document.getElementsByName('ord_color');
+	   var ord_count = document.getElementsByName('ord_count');
+	   
+	   var sumprice = document.getElementsByName('sumprice');
+	   
+	   
+				 var count=0;
+				 for(var i=0;i<pro_check.length;i++){
+					 
+					 if(pro_check[i].checked ==true){
+						 prdtArr[count] = prdt_no[i].value
+						 sizeArr[count] = ord_size[i].value
+						 colorArr[count] = ord_color[i].value
+						 countArr[count] = ord_count[i].value
+						 sumpriceArr[count] = sumprice[i].value;
+						 
+						 count++;
+					 }
+			 }
+			 var canoArr = new Array();
+			 var ca_no = document.getElementsByName('ca_no');
+
+				for(var i=0;i<pro_check.length;i++){
+					 canoArr[i] = ca_no[i].value
+			 }
+			if(!prdtArr.length){
+				alert('선택된 상품이 없습니다.');
+			}else if($('#userName-1').val()=="" || $('#mobile1-1').val()=="" || $('#mobile2-1').val() =="" ||
+					$('#mobile3-1').val()=="" ||	$('#zipCode-1').val()==""||	$('#address1-1').val()=="" ||
+					$('#address2-1').val()=="")
+				{
+				alert('배송정보를 확인하세요')
+				}else{
+					
+					 var checkArr = new Array();
+					 var ca_no = document.getElementsByName('ca_no');
+					 var count=0;
+					 for(var i=0;i<pro_check.length;i++){
+						 if(pro_check[i].checked ==true){
+							 checkArr[count] = ca_no[i].value
+							 count++;
+						 }
+					 }
+					
+				
+		
+		   if($('#pay2').prop('checked') == true){
+			 IMP.init('imp71871253');
+		}else if($('#pay4').prop('checked') == true){
+			IMP.init('imp36292670');
+		 }else if($('#pay3').prop('checked') == true) {
+			IMP.init('imp97532169');
+		 }
+
+				IMP.request_pay({
+				    pg : 'inicis',
+				    pay_method : 'card',
+				    merchant_uid : 'merchant_' + new Date().getTime(),
+				    name : '주문명:결제테스트',
+				    amount : Number($('#resultPrice').text()),
+				    buyer_email : '${sessionScope.loginMember.memEmail}',
+				    buyer_name : '${sessionScope.loginMember.memName}',
+				    buyer_tel : '${sessionScope.loginMember.memPhone}',
+				    buyer_addr : '${sessionScope.loginMember.memAddress}',
+				    buyer_postcode : '123-456'
+				}, function(rsp) {
+				    if ( rsp.success ) {
+				    	
+						  location.href ="cartInsert.do?prdtArr="+prdtArr+"&ord_receiver="+ord_receiver+"&ord_phone="+ord_phone+
+							 "&ord_address="+ord_address+"&ord_message="+ord_message+"&sizeArr="+sizeArr+
+							 "&colorArr="+colorArr+"&countArr="+countArr+"&sumpriceArr="+sumpriceArr+"&pay_category="+pay_category+
+							 "&pay_point="+pay_point+"&pay_usedcp="+pay_usedcp+"&coupon_price="+coupon_price+"&canoArr="+checkArr;				
+				    	//[1] 서버단에서 결제정보 조회를 위해 jQuery ajax로 imp_uid 전달하기
+				    	jQuery.ajax({
+				    		url: "/payments/complete", //cross-domain error가 발생하지 않도록 동일한 도메인으로 전송
+				    		type: 'POST',
+				    		dataType: 'json',
+				    		data: {
+					    		imp_uid : rsp.imp_uid
+					    		//기타 필요한 데이터가 있으면 추가 전달
+				    		}
+				    	}).done(function(data) {
+				    		//[2] 서버에서 REST API로 결제정보확인 및 서비스루틴이 정상적인 경우
+				    		if ( everythings_fine ) {
+				    			var msg = '결제가 완료되었습니다.';
+				    			msg += '\n고유ID : ' + rsp.imp_uid;
+				    			msg += '\n상점 거래ID : ' + rsp.merchant_uid;
+				    			msg += '\결제 금액 : ' + rsp.paid_amount;
+				    			msg += '카드 승인번호 : ' + rsp.apply_num;
+
+				    			alert(msg);
+				    			
+								  location.href ="cartInsert.do?prdtArr="+prdtArr+"&ord_receiver="+ord_receiver+"&ord_phone="+ord_phone+
+									 "&ord_address="+ord_address+"&ord_message="+ord_message+"&sizeArr="+sizeArr+
+									 "&colorArr="+colorArr+"&countArr="+countArr+"&sumpriceArr="+sumpriceArr+"&pay_category="+pay_category+
+									 "&pay_point="+pay_point+"&pay_usedcp="+pay_usedcp+"&coupon_price="+coupon_price+"&canoArr="+checkArr;				
+				    		
+				    		} else {
+				    			
+								  location.href ="cartInsert.do?prdtArr="+prdtArr+"&ord_receiver="+ord_receiver+"&ord_phone="+ord_phone+
+									 "&ord_address="+ord_address+"&ord_message="+ord_message+"&sizeArr="+sizeArr+
+									 "&colorArr="+colorArr+"&countArr="+countArr+"&sumpriceArr="+sumpriceArr+"&pay_category="+pay_category+
+									 "&pay_point="+pay_point+"&pay_usedcp="+pay_usedcp+"&coupon_price="+coupon_price+"&canoArr="+checkArr;				
+				    			//[3] 아직 제대로 결제가 되지 않았습니다.
+				    			//[4] 결제된 금액이 요청한 금액과 달라 결제를 자동취소처리하였습니다.
+				    		}
+				    	});
+				    } else {
+				        var msg = '결제에 실패하였습니다.';
+				        msg += '에러내용 : ' + rsp.error_msg;
+
+				        alert(msg);
+				        
+				    }
+				});
+				}
+	}); 
+ 
+	</script>
+<!-- 아임포트 결제 API -->
+
+
+	<script type="text/javascript">
+		$(".selection-1").select2({
+			minimumResultsForSearch: 20,
+			dropdownParent: $('#dropDownSelect1')
+		});
+
+		$(".selection-2").select2({
+			minimumResultsForSearch: 20,
+			dropdownParent: $('#dropDownSelect2')
+		});
+
+		 function addrSearch() {
+		      new daum.Postcode({
+		          oncomplete: function(data) {
+		              // 팝업에서 검색결과 항목을 클릭했을때 실행할 코드를 작성하는 부분.
+
+		              // 각 주소의 노출 규칙에 따라 주소를 조합한다.
+		              // 내려오는 변수가 값이 없는 경우엔 공백('')값을 가지므로, 이를 참고하여 분기 한다.
+		              var fullAddr = ''; // 최종 주소 변수
+		              var extraAddr = ''; // 조합형 주소 변수
+
+		              // 사용자가 선택한 주소 타입에 따라 해당 주소 값을 가져온다.
+		              if (data.userSelectedType === 'R') { // 사용자가 도로명 주소를 선택했을 경우
+		                  fullAddr = data.roadAddress;
+
+		              } else { // 사용자가 지번 주소를 선택했을 경우(J)
+		                  fullAddr = data.jibunAddress;
+		              }
+
+		              // 사용자가 선택한 주소가 도로명 타입일때 조합한다.
+		              if(data.userSelectedType === 'R'){
+		                  //법정동명이 있을 경우 추가한다.
+		                  if(data.bname !== ''){
+		                      extraAddr += data.bname;
+		                  }
+		                  // 건물명이 있을 경우 추가한다.
+		                  if(data.buildingName !== ''){
+		                      extraAddr += (extraAddr !== '' ? ', ' + data.buildingName : data.buildingName);
+		                  }
+		                  // 조합형주소의 유무에 따라 양쪽에 괄호를 추가하여 최종 주소를 만든다.
+		                  fullAddr += (extraAddr !== '' ? ' ('+ extraAddr +')' : '');
+		              }
+
+		              // 우편번호와 주소 정보를 해당 필드에 넣는다.
+		              $('#zipCode').val(data.zonecode); //5자리 새우편번호 사용
+
+		              $('#address1').val(fullAddr);
+
+		              // 커서를 상세주소 필드로 이동한다.
+		              $('#address2').focus();
+		          }
+		      }).open();
+		  };
+
+		  function validateEmail(email) {
+			  var re = /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/i;
+			  return re.test(email);
+			  }
+
+		  function payshow1() {
+			  if($('input:radio[id=pay1]').is(':checked')) {
+				  $('#pay-cash').show();
+				  $('#pay-card').hide();
+				  $('#pay-kakaopay').hide();
+				  $('#pay-payco').hide();
+			  } else {
+				  $('#pay-cash').hide();
+			  }
+		  }
+
+		  function payshow2() {
+			  if($('input:radio[id=pay2]').is(':checked')) {
+				  $('#pay-card').show();
+				  $('#pay-cash').hide();
+				  $('#pay-kakaopay').hide();
+				  $('#pay-payco').hide();
+			  } else {
+				  $('#pay-card').hide();
+			  }
+		  }
+
+			  function payshow3() {
+				  if($('input:radio[id=pay3]').is(':checked')) {
+					  $('#pay-kakaopay').show();
+					  $('#pay-cash').hide();
+					  $('#pay-card').hide();
+					  $('#pay-payco').hide();
+				  } else {
+					  $('#pay-card').hide();
+				  }
+		  }
+
+			  function payshow4() {
+				  if($('input:radio[id=pay4]').is(':checked')) {
+					  $('#pay-payco').show();
+					  $('#pay-cash').hide();
+					  $('#pay-card').hide();
+					  $('#pay-kakaopay').hide();
+				  } else {
+					  $('#pay-card').hide();
+				  }
+		  }
+
+			  var $pro_cart = $('#pro_cart');
+			    $pro_cart.change(function () {
+			        var $this = $(this);
+			        var checked = $this.prop('checked');
+			        $('input[name="pro_check"]').prop('checked', checked);
+
+			    });
+
+
+	</script>
+			<script>
+
+/*[ +/- num product ]
+   ===========================================================*/
+   $('.num-product-down1').on('click', function(e){
+       e.preventDefault();
+       var numProduct = Number($(this).next().val());
+       if(numProduct > 1) $(this).next().val(numProduct - 1);
+   });
+
+   $('.num-product-up1').on('click', function(e){
+       e.preventDefault();
+       var numProduct = Number($(this).prev().val());
+       $(this).prev().val(numProduct + 1);
+   });
+</script>
+
+<script>
+
+ $('#infodetail').click(function(e){
+	e.stopPropagation();
+	$('#orderdetail').css('display','block');
+
+});
+
+
+$('.close').click(function(){
+	$('#orderdetail').css('display','none');
+})
+
+
+</script>
+
+<script>
+
+  $("#delete_product").click(function() {
+
+
+	 if(confirm("삭제하시겠습니까?") == true) {
+
+		 var checkArr = new Array();
+		 var pro_check = document.getElementsByName('pro_check');
+		 var ca_no = document.getElementsByName('ca_no');
+
+		 var count=0;
+		 for(var i=0;i<pro_check.length;i++){
+			 if(pro_check[i].checked ==true){
+
+				  checkArr[count] = ca_no[i].value
+				 count++;
+			 }
+		 }
+		  console.log(checkArr);
+
+	/* 	  $("input[name='pro_check']:checked").each(function() {
+			 ca_no.push($(this).attr("data-cartNum"))
+		 }); */
+
+		 $.ajax({
+			url : "CartDeleteProduct.do",
+			traditional : true,
+			data : { 'checkArr' : checkArr},
+			success : function() {
+				location.href = "cartbutton.do";
+			}
+		 });
+	 }
+
+
+ });
+
+  
+</script></code></pre>
+
+● JAVA
+<pre><code>@RequestMapping("cartInsert.do")
+	public String cartInsert(ModelAndView mv,HttpSession session,
+						int[] prdtArr, String[] sizeArr, String[] colorArr,int[] countArr,
+						String ord_receiver, String ord_phone, String ord_address,String ord_message,
+						int[] sumpriceArr,String pay_category,int pay_point,int pay_usedcp,int coupon_price,
+						int[] canoArr){
+
+
+		Member m =(Member)session.getAttribute("loginMember");
+		Member mpo = new Member();
+		
+		ArrayList<Ord> olist = new ArrayList<Ord>();
+		ArrayList<Pay> plist = new ArrayList<Pay>();
+		ArrayList<Cart> list = new ArrayList<Cart>();
+
+		for(int i =0; i<canoArr.length;i++) {
+			Cart c = new Cart();
+			c.setCa_no(canoArr[i]);
+			list.add(c);
+		}
+
+		for(int i=0;i<prdtArr.length;i++) {
+			Ord o = new Ord();
+			o.setMemNo(m.getMemNo());
+			o.setPrdt_no(prdtArr[i]);
+			o.setOrd_receiver(ord_receiver);
+			o.setOrd_phone(ord_phone);
+			o.setOrd_address(ord_address);
+			o.setOrd_message(ord_message);
+			o.setOrd_size(sizeArr[i]);
+			o.setOrd_color(colorArr[i]);
+			o.setOrd_count(countArr[i]);
+
+			olist.add(o);
+		}
+		
+		int memPoint = 0;
+		
+		for(int i=0;i<sumpriceArr.length;i++) {
+			Pay p = new Pay();
+			if(i==0) {
+			p.setMemNo(m.getMemNo());
+			p.setSumprice(sumpriceArr[i]+2500-pay_point-coupon_price);
+			p.setPay_category(pay_category);
+			p.setPay_usedcp(pay_usedcp);
+			p.setPay_point(pay_point);
+			}else {
+			p.setMemNo(m.getMemNo());
+			p.setSumprice(sumpriceArr[i]);
+			p.setPay_category(pay_category);
+			p.setPay_usedcp(pay_usedcp);
+			p.setPay_point(pay_point);
+			}
+			
+			memPoint +=sumpriceArr[i];
+			
+			plist.add(p);
+			}
+		
+		int resultPoint = (int) (memPoint*0.03);
+		
+		mpo.setMemNo(m.getMemNo());
+		mpo.setMem_point(resultPoint);
+		
+		
+		int updatePrice = 0;
+		for(int i=0;i<sumpriceArr.length;i++) {
+				updatePrice += 	sumpriceArr[i];
+		}
+		Cart ct = new Cart();
+		ct.setMemNo(m.getMemNo());
+		ct.setPrdt_sumprice(updatePrice);
+		
+		Pay py = new Pay();
+		py.setMemNo(m.getMemNo());
+		py.setPay_point(pay_point);
+
+		
+		int result = cService.cartInsert(olist);
+		if(result > -2) {
+			ArrayList<Cart> cartList = cService.selectCartList(list);
+			int result2 = cService.payInsert(plist);
+			int result3 =  cService.deleteCart(list);
+			int result4 = cService.updatePrice(ct);	
+			int result5 = cService.updateCoupon(pay_usedcp);
+			int result6 = cService.updatePoint(py);
+			int result7 = cService.updateProduct(olist);
+			int result8 = cService.updateMemPoint(mpo);
+		    int result9 = cService.updateProductStock(olist);
+		
+			
+			session.setAttribute("list", cartList);
+			session.setAttribute("olist", "");
+			session.setAttribute("plist", "");
+			session.setAttribute("olist", olist);
+			session.setAttribute("plist", plist);
+			return "redirect:orderResultView.do?";
+
+			
+		}else {
+			
+			return null;
+		}
+
+	
+	}
+</code></pre>
