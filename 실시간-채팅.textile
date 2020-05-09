@@ -1,4 +1,5 @@
-
+- 경로 : src/main/webapp/resources/chat/server.js 
+- 경로 : 
 Chating
 
 ● NODE JS
