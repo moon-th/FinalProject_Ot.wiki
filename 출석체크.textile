@@ -1,0 +1,142 @@
+
+
+DailyCheck
+
+● JS
+<pre><code><script>
+ 	
+var today = $('.day.today').data("fdate");
+var memNo=$('#memNo').val();
+var checkmark = document.getElementsByClassName('checkmark');
+ 	
+$(function(){
+	
+	for(var i = 0;i < 30;i++){
+	 var day = document.getElementsByName('day');
+	 	"<c:forEach var='m' items='${list}'>"
+	 	if(day[i].dataset.fdate == "${m.tdDate}"){
+	 		day[i].innerHTML= '<img class="checkmark" src="/ot/resources/images/icons/ot.png" ' 
+	 														+'alt="로고"style="position:relative;left: 20%;height: auto;width: 60px;">';
+	 		}
+		"</c:forEach>" 
+	 }
+	
+});
+
+$('#dailyCheck').click(function(){
+
+	if( !memNo ){
+		alert("로그인후 이용하세요")
+	}else if( $('.day.today').data("date") == $('.day.today').text() ){
+		
+		alert("출석체크 완료!");
+		location.href="insertdailyCheck.do?memNo="+memNo+"&tdDate="+today;
+		
+	}else{
+		alert('이미출석체크 하였습니다');
+	}
+});
+
+window.onload=function(){
+	console.log(checkmark.length);
+	if( checkmark.length > 0  &&  checkmark.length % 7 == 0){
+		$('#take-coupon').css('display','inline');
+	}
+}
+
+$('#take-coupon').click(function(){
+	$.ajax({
+		url:"couponInsert.do",
+		data : {memNo : memNo,today:today},
+		success:function(data){
+			if(data == "ok"){
+				alert('쿠폰이 지급되었습니다. 쿠폰함을 확인해 주세요');
+			}else{
+			
+			}
+		},error:function(){
+			alert('이미 쿠폰이 발급되었습니다.');
+		}
+	})
+	
+})
+
+$('.next').click(function(){
+	
+	for(var i = 0;i < 30;i++){
+		 var day = document.getElementsByName('day');
+		 	"<c:forEach var='m' items='${list}'>"
+		 	if(day[i].dataset.fdate == "${m.tdDate}"){
+		 		day[i].innerHTML= '<img class="checkmark" src="/ot/resources/images/icons/ot.png" ' 
+		 														+'alt="로고"style="position:relative;left: 20%;height: auto;width: 60px;">';
+		 		}
+			"</c:forEach>" 
+		 }
+	
+});
+
+$('.prev').click(function(){
+	
+	for(var i = 0;i < 30;i++){
+		 var day = document.getElementsByName('day');
+		 	"<c:forEach var='m' items='${list}'>"
+		 	if(day[i].dataset.fdate == "${m.tdDate}"){
+		 		day[i].innerHTML= '<img class="checkmark" src="/ot/resources/images/icons/ot.png" ' 
+		 														+'alt="로고"style="position:relative;left: 20%;height: auto;width: 60px;">';
+		 		}
+			"</c:forEach>" 
+		 }
+	
+})
+</script></code></pre>
+
+● JAVA
+<pre><code>	/**
+	 * @작성일  : 2020. 4. 3.
+	 * @작성자  : 문태환
+	 * @내용 	: 출석체크 이벤트
+	 * @param memNo
+	 * @param tdDate
+	 * @return
+	 */
+	@RequestMapping("insertdailyCheck.do")
+	public String dailyCheck(int memNo,String tdDate) {
+
+		int result = 0;
+
+		int result2 = mService.dailyCheckCount(memNo,tdDate);
+		if(result2 == 0) {
+		 result = mService.dailyCheck(memNo,tdDate);
+		}
+		if(result > 0) {
+			return "redirect:dailyCheck.do";
+		}else {
+			System.out.println("에러");
+			return null;
+		}
+	}
+	/**
+	 * @작성일  : 2020. 4. 5.
+	 * @작성자  : 문태환
+	 * @내용 	: 출석체크 쿠폰발급
+	 * @param memNo
+	 * @param response
+	 * @throws IOException
+	 */
+	@RequestMapping("couponInsert.do")
+	public void couponInsert(int memNo ,String today, HttpServletResponse response) throws IOException {
+
+		Member m = new Member();
+		m.setMemNo(memNo);
+		m.setTdDate(today);
+		
+		int result = mService.couponInsert(m);
+
+		  PrintWriter out = response.getWriter();
+
+		if(result > 0) {
+			out.print("ok");
+		}else {
+			out.print("fail");
+		}
+	}</code></pre>
