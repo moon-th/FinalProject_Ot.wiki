@@ -1,0 +1,1545 @@
+Review
+
+● JS
+
+<pre><code><script>
+
+		$('#comentsend').on("click", function() {
+			var rvComment = $('#rvComment').val();
+			 var rv_no = $('#rv_no2').val();
+			 var rvc_no = $('.rvc_no').val();
+
+
+
+
+			if(rvComment == ""){
+					alert("댓글을 작성해주세요");
+			}else{
+				 $('#comentarea').children('.replyDiv').remove();
+				 $('#comentarea').children('br').remove();
+
+
+			$.ajax({
+				url:"addReply.do",
+				data : {rvComment : rvComment, rv_no : rv_no},
+				success:function(data) {
+					if(data=="success") {
+						//getReplyList();
+						 $.ajax({
+
+							url:"rList.do",
+							dataType:"json",
+							data : {rv_no:rv_no},
+							success:function(data) {
+							 console.log(data.rplist[0]);
+								 for(var i=0;i<data.rplist.length;i++) {
+
+									 if(data.rplist[i].memNo =="${loginMember.memNo}"){
+									 $('#comentarea').append('<div class="replyDiv" style="color:gray; border:1px solid lightgray;font-size:16px;">'+
+									 			'<input type="hidden" class="rvc_no" value='+data.rplist[i].rvcNo+'>'+
+					                          	'<small>'+data.rplist[i].rvComment+'</small>'+
+					                          	'<button style="">&times;</button><br>'+
+					                          	'<button style="float:right;font-size:10px;color:#e65540;" onclick="Warning(this)"></button>'+
+					                          	 '<div style="color:lightgray;font-size:11px;float:right;"><font>'+data.rplist[i].memName+'</font>+&nbsp;&nbsp;'+data.rplist[i].rvDate+'</div></div><br>'
+					                          	 )
+									 }else{
+
+					                  $('#comentarea').append('<div class="replyDiv" style="color:gray; border:1px solid lightgray;font-size:16px;">'+
+									 			'<input type="hidden" class="rvc_no" value='+data.rplist[i].rvcNo+'>'+
+					                          	'<small>'+data.rplist[i].rvComment+'</small>'+
+					                          	'<button style=""></button><br>'+
+					                          	'<button style="float:right;font-size:10px;color:#e65540;"onclick="Warning(this)">&nbsp;&nbsp;신고하기</button>'+
+					                          	 '<div style="color:lightgray;font-size:11px;float:right;"><font>'+data.rplist[i].memName+'</font>+&nbsp;&nbsp;'+data.rplist[i].rvDate+'</div></div><br>'
+					                          	 )
+									 }
+
+
+
+
+
+
+								 }
+							},error:function() {
+								alert("에러임에러임");
+							}
+			 })
+						$('#rvComment').val("");
+					}
+				},error:function() {
+					console.log("등록실패");
+				}
+			})
+
+
+
+
+				}
+			});
+
+		function getReplyList() {
+
+			 var rv_no = $('#rv_no2').val();
+
+			//comentarea
+
+			$.ajax({
+				url:"rList.do",
+				data:{rv_no:rv_no},
+				dataType:"json",
+				success:function(data) {
+
+				}
+
+			})
+		}
+
+
+	</script>
+
+
+	<script>
+	<!-- 평점순 정렬 -->
+
+	$('#allSort').click(function() {
+		var point="point";
+
+
+		$.ajax({
+			url:"LikeSort.do",
+			data:{Sort : point},
+			dataType:"json",
+			success:function(data) {
+				 $('#review_list').children('li').remove();
+				 $('#review_list').children('div').remove();
+				 console.log(data);
+				 var count = 0;
+				 for(var i=0;i<data.rlist.length;i++) {
+					 var src = data.rlist[i].prdtPath+data.rlist[i].prdtImg;
+					  for(var j=0;j<data.rc.length;j++){
+							if(data.rlist[i].prdtCode == data.rc[j].prdt_code){
+					 $('#review_list').append('<li class="reviews_index_gallery_review review1" style=" width: 15.5%; height: 367px; font-size: 11px; border: 1px solid lightgray; border-radius: 2%; margin-right: -1.2%;margin-left:3%">'+
+									  '<input type="hidden" class="rv_no"  value="'+data.rlist[i].rvNo+'">'+
+									  '<div class="photo_review_thumbnail js-link-fullscreen-popup"data-url="/black-up.kr/reviews/180783/photo_review_popup?app=0&amp;iframe=1&amp;iframe_id=crema-reviews-2&amp;parent_url=http%3A%2F%2Fblack-up.kr%2Fboard%2Fproduct%2Flist.html%3Fboard_no%3D4&amp;parent_widget_id=29&amp;widget_env=100">'+
+									  '<div class="photo_review_thumbnail__thumbnail_container">'+
+									  '<ul>'+
+									  '<li class="photo_review_thumbnail__review_image_thumbnail">'+
+									  '<a onclick="review10(this)"><img class="js-review-image"alt="그레이 사고 너무 잘 입어서 블랙 롱 버전으로 재구매했" src="'+data.rlist[i].rvImage+'"style="width: 100%; height: 224px; opacity: 1; border-bottom: 2px solid lightgray;"></a>'+
+									  '</li>'+
+									  '</ul>'+
+									  '<div class="photo_review_thumbnail__review_info">'+
+									  '<div class="photo_review_thumbnail__media_count_indicator photo_review_thumbnail__media_count_indicator--total_count_1">'+
+									  '<div class="photo_review_thumbnail__media_count_indicator_dot"></div>'+
+									  '</div></div></div>'+
+									  '<div style="border-radius: 2%; width: 90%; margin-left: 5%;"class="photo_review_thumbnail__review_author_info">'+
+									  '<div style="margin-top: 2%; border-radius: 2%;" class="photo_review_thumbnail__review_title js-translate-review-message">'+
+									  ''+data.rlist[i].rvInfo+'</div>'+
+							          '<br>'+
+									  '<div style="margin-top: -2%; color: gray;"class="photo_review_thumbnail__date_name_container photo_review_thumbnail__date_name_container--show_created_at">'+
+									  '<div class="photo_review_thumbnail__author_name"style="float: left;">'+
+									  '<strong>'+data.rlist[i].memName+'</strong>'+
+									  '</div>'+
+								      '<div class="photo_review_thumbnail__created_at" style="position: relative; left: 5%;">'+data.rlist[i].rvDate+'</div>'+
+									  '<hr>'+
+									  '</div>'+
+									  '</div>'+
+									  '</div>'+
+								      '<div style="position: relative; top: -6%;" class="reviews_index_gallery_review__review_product js-link-iframe " data-url="http://www.black-up.kr/product/detail.html?cate_no=1&amp;product_no=10550">'+
+									  '<div class="reviews_index_gallery_review__review_product_thumbnail">'+
+									  '<img class="" alt="(BLACK UP) 호딘 트레이닝 팬츠" width="55" id="pImage" height="55" src="'+src+'"style="padding-right: 3%; opacity: 1; float: left;">'+
+									  '</div>'+
+									  '<div class="reviews_index_gallery_review__review_product_info">'+
+									  '<div class="reviews_index_gallery_review__product_info_title">'+
+									  '<a style="font-size:12px;" id="'+data.rlist[i].prdtCode+'" onclick="prdtGo(this.id);">'+data.rlist[i].prdtName+'</a></div>'+
+									  '<div class="reviews_index_gallery_review__product_info_feedbacks">'+
+									  '<span class="reviews_index_gallery_review__reviews_count" style="color: #c3b798;">리뷰<strong style="color: black;">'+data.rc[j].count+'</strong></span><br>'+
+									  '<span class="reviews_index_gallery_review__display_score" style="color: #c3b798;">평점 '+
+									  '<strong style="color: black;display:inline-block;"id="starArea'+i+'o">'+data.rlist[i].rvPoint+'</strong>&nbsp;</span>'+
+							          '</div></div></div></li>')
+
+					 var star1 = '<i class="fa fa-fw fa-star"></i>'
+					   	 var star2 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+					   	 var star3 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+					   	 var star4 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+					   	 var star5 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+					   	 if(data.rlist[i].rvPoint==1){
+					   	 $('#starArea'+i+'o').after(star1);
+					   	 }else if(data.rlist[i].rvPoint==2){
+					   		 $('#starArea'+i+'o').after(star2);
+					   	 }else if(data.rlist[i].rvPoint==3){
+					   		 $('#starArea'+i+'o').after(star3);
+					   	 }else if(data.rlist[i].rvPoint==4){
+					   		 $('#starArea'+i+'o').after(star4);
+					   	 }else if(data.rlist[i].rvPoint==5){
+					   		 $('#starArea'+i+'o').after(star5);
+					 }
+
+						}
+							   	 }
+					 }
+					},error:function() {
+						alert("에러임에러임");
+					}
+
+
+		})
+
+	})
+
+	</script>
+
+	<script>
+	<!-- 좋아요 순으로 정렬 -->
+	$('#recommandSort').click(function() {
+		var like="like";
+
+
+		$.ajax({
+			url:"LikeSort.do",
+			data:{Sort : like},
+			dataType:"json",
+			success:function(data) {
+				 $('#review_list').children('li').remove();
+				 $('#review_list').children('div').remove();
+				 for(var i=0;i<data.rlist.length;i++) {
+					 var src = data.rlist[i].prdtPath+data.rlist[i].prdtImg;
+					 for(var j=0;j<data.rc.length;j++){
+							if(data.rlist[i].prdtCode == data.rc[j].prdt_code){
+					 $('#review_list').append('<li class="reviews_index_gallery_review review1" style=" width: 15.5%; height: 367px; font-size: 11px; border: 1px solid lightgray; border-radius: 2%; margin-right: -1.2%;margin-left:3%">'+
+									  '<input type="hidden" class="rv_no"  value="'+data.rlist[i].rvNo+'">'+
+									  '<div class="photo_review_thumbnail js-link-fullscreen-popup"data-url="/black-up.kr/reviews/180783/photo_review_popup?app=0&amp;iframe=1&amp;iframe_id=crema-reviews-2&amp;parent_url=http%3A%2F%2Fblack-up.kr%2Fboard%2Fproduct%2Flist.html%3Fboard_no%3D4&amp;parent_widget_id=29&amp;widget_env=100">'+
+									  '<div class="photo_review_thumbnail__thumbnail_container">'+
+									  '<ul>'+
+									  '<li class="photo_review_thumbnail__review_image_thumbnail">'+
+									  '<a onclick="review10(this)"><img class="js-review-image"alt="그레이 사고 너무 잘 입어서 블랙 롱 버전으로 재구매했" src="'+data.rlist[i].rvImage+'"style="width: 100%; height: 224px; opacity: 1; border-bottom: 2px solid lightgray;"></a>'+
+									  '</li>'+
+									  '</ul>'+
+									  '<div class="photo_review_thumbnail__review_info">'+
+									  '<div class="photo_review_thumbnail__media_count_indicator photo_review_thumbnail__media_count_indicator--total_count_1">'+
+									  '<div class="photo_review_thumbnail__media_count_indicator_dot"></div>'+
+									  '</div></div></div>'+
+									  '<div style="border-radius: 2%; width: 90%; margin-left: 5%;"class="photo_review_thumbnail__review_author_info">'+
+									  '<div style="margin-top: 2%; border-radius: 2%;" class="photo_review_thumbnail__review_title js-translate-review-message">'+
+									  ''+data.rlist[i].rvInfo+'</div>'+
+							          '<br>'+
+									  '<div style="margin-top: -2%; color: gray;"class="photo_review_thumbnail__date_name_container photo_review_thumbnail__date_name_container--show_created_at">'+
+									  '<div class="photo_review_thumbnail__author_name"style="float: left;">'+
+									  '<strong>'+data.rlist[i].memName+'</strong>'+
+									  '</div>'+
+								      '<div class="photo_review_thumbnail__created_at" style="position: relative; left: 5%;">'+data.rlist[i].rvDate+'</div>'+
+									  '<hr>'+
+									  '</div>'+
+									  '</div>'+
+									  '</div>'+
+								      '<div style="position: relative; top: -6%;" class="reviews_index_gallery_review__review_product js-link-iframe " data-url="http://www.black-up.kr/product/detail.html?cate_no=1&amp;product_no=10550">'+
+									  '<div class="reviews_index_gallery_review__review_product_thumbnail">'+
+									  '<img class="" alt="(BLACK UP) 호딘 트레이닝 팬츠" width="55" id="pImage" height="55" src="'+src+'"style="padding-right: 3%; opacity: 1; float: left;">'+
+									  '</div>'+
+									  '<div class="reviews_index_gallery_review__review_product_info">'+
+									  '<div class="reviews_index_gallery_review__product_info_title">'+
+									  '<a style="font-size:12px;" id="'+data.rlist[i].prdtCode+'" onclick="prdtGo(this.id);">'+data.rlist[i].prdtName+'</a></div>'+
+									  '<div class="reviews_index_gallery_review__product_info_feedbacks">'+
+									  '<span class="reviews_index_gallery_review__reviews_count" style="color: #c3b798;">리뷰<strong style="color: black;">'+data.rc[j].count+'</strong></span><br>'+
+									  '<span class="reviews_index_gallery_review__display_score" style="color: #c3b798;">평점 '+
+									  '<strong style="color: black;display:inline-block;"id="starArea'+i+'o">'+data.rlist[i].rvPoint+'</strong>&nbsp;</span>'+
+							          '</div></div></div></li>')
+
+					 var star1 = '<i class="fa fa-fw fa-star"></i>'
+					   	 var star2 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+					   	 var star3 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+					   	 var star4 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+					   	 var star5 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+					   	 if(data.rlist[i].rvPoint==1){
+					   	 $('#starArea'+i+'o').after(star1);
+					   	 }else if(data.rlist[i].rvPoint==2){
+					   		 $('#starArea'+i+'o').after(star2);
+					   	 }else if(data.rlist[i].rvPoint==3){
+					   		 $('#starArea'+i+'o').after(star3);
+					   	 }else if(data.rlist[i].rvPoint==4){
+					   		 $('#starArea'+i+'o').after(star4);
+					   	 }else if(data.rlist[i].rvPoint==5){
+					   		 $('#starArea'+i+'o').after(star5);
+					 }
+				 }
+					}
+					}
+				 },error:function() {
+						alert("에러임에러임");
+				 }
+		})
+
+	})
+
+
+	</script>
+
+
+	<script>
+	$('#newSort').click(function() {
+		var date="date";
+
+
+		$.ajax({
+			url:"LikeSort.do",
+			data:{Sort : date},
+			dataType:"json",
+			success:function(data) {
+				 $('#review_list').children('li').remove();
+				 $('#review_list').children('div').remove();
+				 for(var i=0;i<data.rlist.length;i++) {
+					 var src = data.rlist[i].prdtPath+data.rlist[i].prdtImg;
+					 for(var j=0;j<data.rc.length;j++){
+							if(data.rlist[i].prdtCode == data.rc[j].prdt_code){
+					 $('#review_list').append('<li class="reviews_index_gallery_review review1" style="width: 15.5%; height: 367px; font-size: 11px; border: 1px solid lightgray; border-radius: 2%; margin-right: -1.2%; margin-left:3%">'+
+									  '<input type="hidden" class="rv_no"  value="'+data.rlist[i].rvNo+'">'+
+									  '<div class="photo_review_thumbnail js-link-fullscreen-popup"data-url="/black-up.kr/reviews/180783/photo_review_popup?app=0&amp;iframe=1&amp;iframe_id=crema-reviews-2&amp;parent_url=http%3A%2F%2Fblack-up.kr%2Fboard%2Fproduct%2Flist.html%3Fboard_no%3D4&amp;parent_widget_id=29&amp;widget_env=100">'+
+									  '<div class="photo_review_thumbnail__thumbnail_container">'+
+									  '<ul>'+
+									  '<li class="photo_review_thumbnail__review_image_thumbnail">'+
+									  '<a onclick="review10(this)"><img class="js-review-image"alt="그레이 사고 너무 잘 입어서 블랙 롱 버전으로 재구매했" src="'+data.rlist[i].rvImage+'"style="width: 100%; height: 224px; opacity: 1; border-bottom: 2px solid lightgray;"></a>'+
+									  '</li>'+
+									  '</ul>'+
+									  '<div class="photo_review_thumbnail__review_info">'+
+									  '<div class="photo_review_thumbnail__media_count_indicator photo_review_thumbnail__media_count_indicator--total_count_1">'+
+									  '<div class="photo_review_thumbnail__media_count_indicator_dot"></div>'+
+									  '</div></div></div>'+
+									  '<div style="border-radius: 2%; width: 90%; margin-left: 5%;"class="photo_review_thumbnail__review_author_info">'+
+									  '<div style="margin-top: 2%; border-radius: 2%;" class="photo_review_thumbnail__review_title js-translate-review-message">'+
+									  ''+data.rlist[i].rvInfo+'</div>'+
+							          '<br>'+
+									  '<div style="margin-top: -2%; color: gray;"class="photo_review_thumbnail__date_name_container photo_review_thumbnail__date_name_container--show_created_at">'+
+									  '<div class="photo_review_thumbnail__author_name"style="float: left;">'+
+									  '<strong>'+data.rlist[i].memName+'</strong>'+
+									  '</div>'+
+								      '<div class="photo_review_thumbnail__created_at" style="position: relative; left: 5%;">'+data.rlist[i].rvDate+'</div>'+
+									  '<hr>'+
+									  '</div>'+
+									  '</div>'+
+									  '</div>'+
+								      '<div style="position: relative; top: -6%;" class="reviews_index_gallery_review__review_product js-link-iframe " data-url="http://www.black-up.kr/product/detail.html?cate_no=1&amp;product_no=10550">'+
+									  '<div class="reviews_index_gallery_review__review_product_thumbnail">'+
+									  '<img class="" alt="(BLACK UP) 호딘 트레이닝 팬츠" width="55" id="pImage" height="55" src="'+src+'"style="padding-right: 3%; opacity: 1; float: left;">'+
+									  '</div>'+
+									  '<div class="reviews_index_gallery_review__review_product_info">'+
+									  '<div class="reviews_index_gallery_review__product_info_title">'+
+									  '<a style="font-size:12px;" id="'+data.rlist[i].prdtCode+'" onclick="prdtGo(this.id);">'+data.rlist[i].prdtName+'</a></div>'+
+									  '<div class="reviews_index_gallery_review__product_info_feedbacks">'+
+									  '<span class="reviews_index_gallery_review__reviews_count" style="color: #c3b798;">리뷰<strong style="color: black;">'+data.rc[j].count+'</strong></span><br>'+
+									  '<span class="reviews_index_gallery_review__display_score" style="color: #c3b798;">평점 '+
+									  '<strong style="color: black;display:inline-block;"id="starArea'+i+'o">'+data.rlist[i].rvPoint+'</strong>&nbsp;</span>'+
+							          '</div></div></div></li>')
+
+					 var star1 = '<i class="fa fa-fw fa-star"></i>'
+					   	 var star2 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+					   	 var star3 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+					   	 var star4 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+					   	 var star5 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+					   	 if(data.rlist[i].rvPoint==1){
+					   	 $('#starArea'+i+'o').after(star1);
+					   	 }else if(data.rlist[i].rvPoint==2){
+					   		 $('#starArea'+i+'o').after(star2);
+					   	 }else if(data.rlist[i].rvPoint==3){
+					   		 $('#starArea'+i+'o').after(star3);
+					   	 }else if(data.rlist[i].rvPoint==4){
+					   		 $('#starArea'+i+'o').after(star4);
+					   	 }else if(data.rlist[i].rvPoint==5){
+					   		 $('#starArea'+i+'o').after(star5);
+					 }
+							}
+					 }
+				 }
+					},error:function() {
+						alert("에러임에러임");
+					}
+
+
+		})
+
+	})
+
+
+	</script>
+
+	<script>
+	$('#heartClick').click(function() {
+		 var rv_no = $('#rv_no2').val();
+		 var likeCheck = $('#likeCheck').val();
+
+		 console.log("rv___no: " + rv_no);
+		 var count = 0;
+
+		  $.ajax({
+			 url:"reviewLike.do",
+			 dataType:"json",
+			 data : {rv_no : rv_no, likeCheck : likeCheck},
+			 success : function(r) {
+				 console.log(r)
+				 console.log(r.r.rvLike)
+				 $('#likeCheck').val(r.lhl.likeCheck);
+				 $('#likeCount').text(r.r.rvLike);
+				 if(r.lhl.likeCheck == "N"){
+					 $('#nonHeart').attr("src","/ot/resources/images/icons/like-noncheck.png") ;
+				 }else{
+					 $('#nonHeart').attr("src","/ot/resources/images/icons/like-check.png");
+				 }
+			 }
+		 })
+	})
+
+
+
+	</script>
+
+	<!--============================================리뷰모달===================================================-->
+	<script>
+
+	<!--리뷰 모달 디테일 스크립트-->
+	function review10(en){
+		 if("${loginMember.memId}"==""){
+			 alert("로그인 후 이용해주세요!");
+			 location.href="loginView.do";
+		 }else{
+
+		 $('#comentarea').children('.replyDiv').remove();
+		 $('#comentarea').children('br').remove();
+	     $('.mySlides').remove();
+
+		 var rv_no = $(en).parents('li').find('.rv_no').val();
+		 $("#rv_no2").val(rv_no);
+
+		var rvc_no = $('.rvc_no').val();
+		 var like_img="";
+		 var count = 0;
+		 console.log(rv_no);
+		 $('.prdetail').remove();
+
+		 $.ajax({
+			 url:"reviewDetail.do",
+			 dataType:"json",
+			 data : {rv_no : rv_no},
+			 success : function(r){
+				 console.log(r)
+				 $('#prDetail').append('<a class="prdetail" style="font-size:12px;" id="'+r.r.prdtCode+'" onclick="prdtGo(this.id)">'+r.r.prdtName+'</a>');
+				 $('#memName').text(r.r.memName);
+				 $('#rColor').text(r.r.rvColor);
+				 $('#rSize').text(r.r.rvSize);
+				 $('#rInfo').text(r.r.rvInfo);
+				 $('#rDate2').text(r.r.rvDate2);
+				 $('#pImage').attr("src",r.r.prdtPath+r.r.prdtImg);
+				 $('#likeCheck').val(r.lhl.likeCheck);
+				 $('#likeCount').text(r.r.rvLike);
+				/* if(r.ph.length == 1){
+					 $('#contentimgs1').attr("src",r.ph[0].rpPhoto);
+				 }else{
+					 $('#contentimgs1').attr("src",r.ph[0].rpPhoto);
+					 $('#contentimgs2').attr("src",r.ph[1].rpPhoto);
+				 } */
+				if(r.ph.length == 1){
+					$('#movePage1').css("display","none");
+					$('#movePage2').css("display","none");
+				}else{
+					$('#movePage1').css("display","block");
+					$('#movePage2').css("display","block");
+				}
+
+				$('#starstarArea').children('#starstar1').remove();
+				for(var i=1; i<r.r.rvPoint;i++){
+					$('#starstar').after('<i class="fa fa-fw fa-star" id="starstar1"></i>')
+				}
+
+			  for(var i =0; i<r.ph.length;i++){
+				  if(i == 0){
+						$('#nextPh').after(' <div id="img1" class="mySlides" style="display: block;">'+
+	                            '<div class="numbertext" ><font style="font-size:14px;">1/ '+r.ph.length+'</font></div>'+
+	                            '<img class="contentimgs" id="contentimgs1" src="'+r.ph[0].rpPhoto+'" alt="sample1" style="margin-top:-5%;width:800px;">'+
+	                            '</div>')
+				  }else{
+						$('#img1').after(	'<div class="mySlides" style="display: none;">'+
+			                      '<div class="numbertext"><font style="font-size:14px;">2 / '+r.ph.length+'</font></div>'+
+			                      '<img class="contentimgs" id="contentimgs2" src="'+r.ph[1].rpPhoto+'" alt="sample2" style="margin-top:-5%;width:800px;" >'+
+			                  '</div>')
+				  }
+			 }
+
+
+				 if(r.lhl.likeCheck == "N"){
+					 $('#nonHeart').attr("src","/ot/resources/images/icons/like-noncheck.png") ;
+				 }else if(r.lhl.likeCheck == "Y"){
+					 $('#nonHeart').attr("src","/ot/resources/images/icons/like-check.png");
+				 }
+				/*  $('#pImage').text(r.r.prdtImage); */
+				 console.log(r.r.prdtName);
+			 },error : function(){
+					alert('리뷰에러')
+			}
+		 });
+
+		  $.ajax({
+
+				url:"rList.do",
+				dataType:"json",
+				data : {rv_no:rv_no},
+				success:function(data) {
+				 console.log(data.rplist[0]);
+					 for(var i=0;i<data.rplist.length;i++) {
+
+						 if(data.rplist[i].memNo =="${loginMember.memNo}"){
+							 $('#comentarea').append('<div class="replyDiv" style="color:gray; border:1px solid lightgray;font-size:16px;">'+
+							 			'<input type="hidden" class="rvc_no" value='+data.rplist[i].rvcNo+'>'+
+			                          	'<small>'+data.rplist[i].rvComment+'</small>'+
+			                        	'<button style="" onclick="DeleteReply(this);">&nbsp;&times;</button><br>'+
+			                          	'<button style="float:right;font-size:10px;color:#e65540;" onclick="Warning(this)"></button>'+
+			                          	 '<div style="color:lightgray;font-size:11px;float:right;"><font>'+data.rplist[i].memName+'</font>&nbsp;&nbsp;'+data.rplist[i].rvDate+'</div></div><br>'
+			                          	 )
+							 }else{
+
+			                  $('#comentarea').append('<div class="replyDiv" style="color:gray; border:1px solid lightgray;font-size:16px;">'+
+							 			'<input type="hidden" class="rvc_no" value='+data.rplist[i].rvcNo+'>'+
+			                          	'<small>'+data.rplist[i].rvComment+'</small>'+
+			                          	'<button style=""></button><br>'+
+			                          	'<button style="float:right;font-size:10px;color:#e65540;"onclick="Warning(this)">&nbsp;&nbsp;신고하기</button>'+
+			                          	 '<div style="color:lightgray;font-size:11px;float:right;"><font>'+data.rplist[i].memName+'</font>&nbsp;&nbsp;'+data.rplist[i].rvDate+'</div></div><br>'
+			                          	 )
+							 }
+					 }
+				},error:function() {
+					alert("에러임에러임");
+				}
+
+			 })
+
+        var ulr = $(this).attr("src");
+        $("#modalimg").attr("src", ulr);
+        $('#modal').show();
+
+		 }
+    }
+
+
+      function modalclose(){
+          $('#modal').css("display","none");
+      }
+
+      var slideIndex = 1;
+
+
+      showSlides(slideIndex);
+
+      function plusSlides(n) {
+          showSlides(slideIndex += n);
+      }
+
+      function currentSlide(n) {
+          showSlides(slideIndex = n);
+      }
+
+      function showSlides(n) {
+          var i;
+          var slides = document.getElementsByClassName("mySlides");
+          var dots = document.getElementsByClassName("dot");
+          if (n > slides.length) {slideIndex = 1}
+          if (n < 1) {slideIndex = slides.length}
+          for (i = 0; i < slides.length; i++) {
+              slides[i].style.display = "none";
+          }
+          for (i = 0; i < dots.length; i++) {
+              dots[i].className = dots[i].className.replace(" active", "");
+          }
+          slides[slideIndex-1].style.display = "block";
+          dots[slideIndex-1].className += " active";
+      }
+	</script>
+
+	<script>
+	function DeleteReply(dr) {
+		var rvcNo=$(dr).parents('.replyDiv').find('.rvc_no').val();
+		 var rv_no = $('#rv_no2').val();
+		 $('#comentarea').children('.replyDiv').remove();
+		 $('#comentarea').children('br').remove();
+
+		$.ajax({
+			url:"DeleteReply.do",
+			dataType:"json",
+			data : {rvcNo : rvcNo, rv_no : rv_no},
+			success:function(data) {
+				 console.log(data.rplist[0]);
+				 for(var i=0;i<data.rplist.length;i++) {
+
+					 if(data.rplist[i].memNo =="${loginMember.memNo}"){
+						 $('#comentarea').append('<div class="replyDiv" style="color:gray; border:1px solid lightgray;font-size:16px;">'+
+						 			'<input type="hidden" class="rvc_no" value='+data.rplist[i].rvcNo+'>'+
+		                          	'<small>'+data.rplist[i].rvComment+'</small>'+
+		                        	'<button style="" onclick="DeleteReply(this);">&nbsp;&times;</button><br>'+
+		                          	'<button style="float:right;font-size:10px;color:#e65540;" onclick="Warning(this)"></button>'+
+		                          	 '<div style="color:lightgray;font-size:11px;float:right;"><font>'+data.rplist[i].memName+'</font>+&nbsp;&nbsp;'+data.rplist[i].rvDate+'</div></div><br>'
+		                          	 )
+						 }else{
+
+		                  $('#comentarea').append('<div class="replyDiv" style="color:gray; border:1px solid lightgray;font-size:16px;">'+
+						 			'<input type="hidden" class="rvc_no" value='+data.rplist[i].rvcNo+'>'+
+		                          	'<small>'+data.rplist[i].rvComment+'</small>'+
+		                          	'<button style=""></button><br>'+
+		                          	'<button style="float:right;font-size:10px;color:#e65540;"onclick="Warning(this)">&nbsp;&nbsp;신고하기</button>'+
+		                          	 '<div style="color:lightgray;font-size:11px;float:right;"><font>'+data.rplist[i].memName+'</font>+&nbsp;&nbsp;'+data.rplist[i].rvDate+'</div></div><br>'
+		                          	 )
+						 }
+				 }
+				},error:function() {
+					alert("에러임에러임");
+				}
+
+		})
+
+
+	}
+
+	</script>
+
+	<script>
+	function Warning(wa) {
+
+		if(confirm('댓글을 신고 하겠습니까?') ==true){
+		var rvcNo=$(wa).parents('.replyDiv').find('.rvc_no').val();
+
+		 var rv_no = $('#rv_no2').val();
+		 $('#comentarea').children('.replyDiv').remove();
+		 $('#comentarea').children('br').remove();
+
+		 $.ajax({
+				url:"WarningReply.do",
+				dataType:"json",
+				data : {rvcNo : rvcNo, rv_no : rv_no},
+				success:function(data) {
+					 console.log(data.rplist[0]);
+					 for(var i=0;i<data.rplist.length;i++) {
+
+						 if(data.rplist[i].memNo =="${loginMember.memNo}"){
+							 $('#comentarea').append('<div class="replyDiv" style="color:gray; border:1px solid lightgray;font-size:16px;">'+
+							 			'<input type="hidden" class="rvc_no" value='+data.rplist[i].rvcNo+'>'+
+			                          	'<small>'+data.rplist[i].rvComment+'</small>'+
+			                        	'<button style="" onclick="DeleteReply(this);">&nbsp;&times;</button><br>'+
+			                          	'<button style="float:right;font-size:10px;color:#e65540;" onclick="Warning(this)"></button>'+
+			                          	 '<div style="color:lightgray;font-size:11px;float:right;"><font>'+data.rplist[i].memName+'</font>+&nbsp;&nbsp;'+data.rplist[i].rvDate+'</div></div><br>'
+			                          	 )
+							 }else{
+
+			                  $('#comentarea').append('<div class="replyDiv" style="color:gray; border:1px solid lightgray;font-size:16px;">'+
+							 			'<input type="hidden" class="rvc_no" value='+data.rplist[i].rvcNo+'>'+
+			                          	'<small>'+data.rplist[i].rvComment+'</small>'+
+			                          	'<button style=""></button><br>'+
+			                          	'<button style="float:right;font-size:10px;color:#e65540;" onclick="Warning(this)">&nbsp;&nbsp;신고하기</button>'+
+			                          	 '<div style="color:lightgray;font-size:11px;float:right;"><font>'+data.rplist[i].memName+'</font>+&nbsp;&nbsp;'+data.rplist[i].rvDate+'</div></div><br>'
+			                          	 )
+							 }
+					 }
+					},error:function() {
+						alert("에러임에러임");
+					}
+
+			})
+		}
+
+	}
+
+
+
+
+
+	function prdtGo(arguments){
+		prdtNo=arguments;
+		location.href="http://moon1:8888/ot/product_detail.do?product_detail="+prdtNo
+	}
+
+
+	</script>
+	<!-- 키 정렬  스크립트 -->
+	<script>
+	  $(".checkbox-review-option-search").click(function() {
+			var optionHeightArr=document.getElementsByName('option_3');
+			var optionHeight = 0;
+
+			for(var i=0; i<optionHeightArr.length;i++) {
+				if(optionHeightArr[i].checked==true){
+					optionHeight = optionHeightArr[i].value;
+				}
+			}
+			console.log(optionHeight);
+
+
+
+			$.ajax({
+				url : "checkSort.do",
+				data : { optionHeight : optionHeight},
+				dataType:"json",
+				success : function(data) {
+					 $('#review_list').children('li').remove();
+					 if(data.rlist.length == 0) {
+						 $('#review_list').children('div').remove();
+						 $('#review_list').append('<div align="center"><strong style="color: #888888;position: relative;top: -52px;font-size: 15px;">아직 작성한 리뷰가 없습니다.</strong></div>')
+					 } else {
+						 $('#review_list').children('div').remove();
+					 for(var i=0;i<data.rlist.length;i++) {
+						 var src = data.rlist[i].prdtPath+data.rlist[i].prdtImg;
+						 for(var j=0;j<data.rc.length;j++){
+								if(data.rlist[i].prdtCode == data.rc[j].prdt_code){
+						 $('#review_list').append('<li class="reviews_index_gallery_review review1" style="width: 15.5%; height: 367px; font-size: 11px; border: 1px solid lightgray; border-radius: 2%; margin-right: -1.2%;margin-left:3%">'+
+										  '<input type="hidden" class="rv_no"  value="'+data.rlist[i].rvNo+'">'+
+										  '<div class="photo_review_thumbnail js-link-fullscreen-popup"data-url="/black-up.kr/reviews/180783/photo_review_popup?app=0&amp;iframe=1&amp;iframe_id=crema-reviews-2&amp;parent_url=http%3A%2F%2Fblack-up.kr%2Fboard%2Fproduct%2Flist.html%3Fboard_no%3D4&amp;parent_widget_id=29&amp;widget_env=100">'+
+										  '<div class="photo_review_thumbnail__thumbnail_container">'+
+										  '<ul>'+
+										  '<li class="photo_review_thumbnail__review_image_thumbnail">'+
+										  '<a onclick="review10(this)"><img class="js-review-image"alt="그레이 사고 너무 잘 입어서 블랙 롱 버전으로 재구매했" src="'+data.rlist[i].rvImage+'"style="width: 100%;height: 224px; opacity: 1; border-bottom: 2px solid lightgray;"></a>'+
+										  '</li>'+
+										  '</ul>'+
+										  '<div class="photo_review_thumbnail__review_info">'+
+										  '<div class="photo_review_thumbnail__media_count_indicator photo_review_thumbnail__media_count_indicator--total_count_1">'+
+										  '<div class="photo_review_thumbnail__media_count_indicator_dot"></div>'+
+										  '</div></div></div>'+
+										  '<div style="border-radius: 2%; width: 90%; margin-left: 5%;"class="photo_review_thumbnail__review_author_info">'+
+										  '<div style="margin-top: 2%; border-radius: 2%;" class="photo_review_thumbnail__review_title js-translate-review-message">'+
+										  ''+data.rlist[i].rvInfo+'</div>'+
+								          '<br>'+
+										  '<div style="margin-top: -2%; color: gray;"class="photo_review_thumbnail__date_name_container photo_review_thumbnail__date_name_container--show_created_at">'+
+										  '<div class="photo_review_thumbnail__author_name"style="float: left;">'+
+										  '<strong>'+data.rlist[i].memName+'</strong>'+
+										  '</div>'+
+									      '<div class="photo_review_thumbnail__created_at" style="position: relative; left: 5%;">'+data.rlist[i].rvDate+'</div>'+
+										  '<hr>'+
+										  '</div>'+
+										  '</div>'+
+										  '</div>'+
+									      '<div style="position: relative; top: -6%;" class="reviews_index_gallery_review__review_product js-link-iframe " data-url="http://www.black-up.kr/product/detail.html?cate_no=1&amp;product_no=10550">'+
+										  '<div class="reviews_index_gallery_review__review_product_thumbnail">'+
+										  '<img class="" alt="(BLACK UP) 호딘 트레이닝 팬츠" width="55" id="pImage" height="55" src="'+src+'"style="padding-right: 3%; opacity: 1; float: left;">'+
+										  '</div>'+
+										  '<div class="reviews_index_gallery_review__review_product_info">'+
+										  '<div class="reviews_index_gallery_review__product_info_title">'+
+										  '<a style="font-size:12px;" id="'+data.rlist[i].prdtCode+'" onclick="prdtGo(this.id);">'+data.rlist[i].prdtName+'</a></div>'+
+										  '<div class="reviews_index_gallery_review__product_info_feedbacks">'+
+										  '<span class="reviews_index_gallery_review__reviews_count" style="color: #c3b798;">리뷰<strong style="color: black;">'+data.rc[j].count+'</strong></span><br>'+
+										  '<span class="reviews_index_gallery_review__display_score" style="color: #c3b798;">평점 '+
+										  '<strong style="color: black;display:inline-block;"id="starArea'+i+'o">'+data.rlist[i].rvPoint+'</strong>&nbsp;</span>'+
+								          '</div></div></div></li>')
+
+						 var star1 = '<i class="fa fa-fw fa-star"></i>'
+						   	 var star2 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 var star3 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 var star4 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 var star5 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 if(data.rlist[i].rvPoint==1){
+						   	 $('#starArea'+i+'o').after(star1);
+						   	 }else if(data.rlist[i].rvPoint==2){
+						   		 $('#starArea'+i+'o').after(star2);
+						   	 }else if(data.rlist[i].rvPoint==3){
+						   		 $('#starArea'+i+'o').after(star3);
+						   	 }else if(data.rlist[i].rvPoint==4){
+						   		 $('#starArea'+i+'o').after(star4);
+						   	 }else if(data.rlist[i].rvPoint==5){
+						   		 $('#starArea'+i+'o').after(star5);
+						 }
+								}
+						 }
+					 }
+					 }
+						},error:function() {
+							alert("에러임에러임");
+					}
+		});
+
+
+
+
+
+
+	});
+	  </script>
+
+	<script>
+	  <!--몸무게 정렬 스크립트-->
+	  $(".checkbox-review-option-search2").click(function() {
+
+			var optionWeightArr = document.getElementsByName('option_4');
+			var optionWeight = 0;
+
+
+
+			for(var i=0; i<optionWeightArr.length;i++) {
+				if(optionWeightArr[i].checked==true){
+					optionWeight = optionWeightArr[i].value;
+				}
+			}
+
+			console.log(optionWeight);
+
+			$.ajax({
+				url : "WeightSort.do",
+				data : { optionWeight : optionWeight},
+				dataType:"json",
+				success : function(data) {
+					 $('#review_list').children('li').remove();
+					 if(data.rlist.length == 0) {
+						 $('#review_list').children('div').remove();
+						 $('#review_list').append('<div align="center"><strong style="color: #888888;position: relative;top: -52px;font-size: 15px;">아직 작성한 리뷰가 없습니다.</strong></div>')
+					 } else {
+						 $('#review_list').children('div').remove();
+					 for(var i=0;i<data.rlist.length;i++) {
+						 var src = data.rlist[i].prdtPath+data.rlist[i].prdtImg;
+						 for(var j=0;j<data.rc.length;j++){
+								if(data.rlist[i].prdtCode == data.rc[j].prdt_code){
+						 $('#review_list').append('<li class="reviews_index_gallery_review review1" style="width: 15.5%; height: 367px; font-size: 11px; border: 1px solid lightgray; border-radius: 2%; margin-right: -1.2%;margin-left:3%">'+
+										  '<input type="hidden" class="rv_no"  value="'+data.rlist[i].rvNo+'">'+
+										  '<div class="photo_review_thumbnail js-link-fullscreen-popup"data-url="/black-up.kr/reviews/180783/photo_review_popup?app=0&amp;iframe=1&amp;iframe_id=crema-reviews-2&amp;parent_url=http%3A%2F%2Fblack-up.kr%2Fboard%2Fproduct%2Flist.html%3Fboard_no%3D4&amp;parent_widget_id=29&amp;widget_env=100">'+
+										  '<div class="photo_review_thumbnail__thumbnail_container">'+
+										  '<ul>'+
+										  '<li class="photo_review_thumbnail__review_image_thumbnail">'+
+										  '<a onclick="review10(this)"><img class="js-review-image"alt="그레이 사고 너무 잘 입어서 블랙 롱 버전으로 재구매했" src="'+data.rlist[i].rvImage+'"style="width: 100%;height: 224px; opacity: 1; border-bottom: 2px solid lightgray;"></a>'+
+										  '</li>'+
+										  '</ul>'+
+										  '<div class="photo_review_thumbnail__review_info">'+
+										  '<div class="photo_review_thumbnail__media_count_indicator photo_review_thumbnail__media_count_indicator--total_count_1">'+
+										  '<div class="photo_review_thumbnail__media_count_indicator_dot"></div>'+
+										  '</div></div></div>'+
+										  '<div style="border-radius: 2%; width: 90%; margin-left: 5%;"class="photo_review_thumbnail__review_author_info">'+
+										  '<div style="margin-top: 2%; border-radius: 2%;" class="photo_review_thumbnail__review_title js-translate-review-message">'+
+										  ''+data.rlist[i].rvInfo+'</div>'+
+								          '<br>'+
+										  '<div style="margin-top: -2%; color: gray;"class="photo_review_thumbnail__date_name_container photo_review_thumbnail__date_name_container--show_created_at">'+
+										  '<div class="photo_review_thumbnail__author_name"style="float: left;">'+
+										  '<strong>'+data.rlist[i].memName+'</strong>'+
+										  '</div>'+
+									      '<div class="photo_review_thumbnail__created_at" style="position: relative; left: 5%;">'+data.rlist[i].rvDate+'</div>'+
+										  '<hr>'+
+										  '</div>'+
+										  '</div>'+
+										  '</div>'+
+									      '<div style="position: relative; top: -6%;" class="reviews_index_gallery_review__review_product js-link-iframe " data-url="http://www.black-up.kr/product/detail.html?cate_no=1&amp;product_no=10550">'+
+										  '<div class="reviews_index_gallery_review__review_product_thumbnail">'+
+										  '<img class="" alt="(BLACK UP) 호딘 트레이닝 팬츠" width="55" id="pImage" height="55" src="'+src+'"style="padding-right: 3%; opacity: 1; float: left;">'+
+										  '</div>'+
+										  '<div class="reviews_index_gallery_review__review_product_info">'+
+										  '<div class="reviews_index_gallery_review__product_info_title">'+
+										  '<a style="font-size:12px;" id="'+data.rlist[i].prdtCode+'" onclick="prdtGo(this.id);">'+data.rlist[i].prdtName+'</a></div>'+
+										  '<div class="reviews_index_gallery_review__product_info_feedbacks">'+
+										  '<span class="reviews_index_gallery_review__reviews_count" style="color: #c3b798;">리뷰<strong style="color: black;">'+data.rc[j].count+'</strong></span><br>'+
+										  '<span class="reviews_index_gallery_review__display_score" style="color: #c3b798;">평점 '+
+										  '<strong style="color: black;display:inline-block;"id="starArea'+i+'o">'+data.rlist[i].rvPoint+'</strong>&nbsp;</span>'+
+								          '</div></div></div></li>')
+
+						 var star1 = '<i class="fa fa-fw fa-star"></i>'
+						   	 var star2 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 var star3 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 var star4 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 var star5 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 if(data.rlist[i].rvPoint==1){
+						   	 $('#starArea'+i+'o').after(star1);
+						   	 }else if(data.rlist[i].rvPoint==2){
+						   		 $('#starArea'+i+'o').after(star2);
+						   	 }else if(data.rlist[i].rvPoint==3){
+						   		 $('#starArea'+i+'o').after(star3);
+						   	 }else if(data.rlist[i].rvPoint==4){
+						   		 $('#starArea'+i+'o').after(star4);
+						   	 }else if(data.rlist[i].rvPoint==5){
+						   		 $('#starArea'+i+'o').after(star5);
+						 }
+								}
+					    	 }
+				    	 }
+					 }
+						},error:function() {
+							alert("에러임에러임");
+					}
+		});
+
+
+	  });
+
+	  </script>
+
+
+	<script>
+	  <!-- 사이즈 정렬 스크립트 -->
+
+	  $(".checkbox-review-option-search3").click(function() {
+
+			var optionSizeArr = document.getElementsByName('option_5');
+			var optionSize = 0;
+
+
+			for(var i=0; i<optionSizeArr.length;i++) {
+				if(optionSizeArr[i].checked==true){
+					optionSize = optionSizeArr[i].value;
+				}
+			}
+
+			console.log(optionSize);
+
+
+			$.ajax({
+				url : "SizeSort.do",
+				data : { optionSize : optionSize},
+				dataType:"json",
+				success : function(data) {
+					 $('#review_list').children('li').remove();
+					 if(data.rlist.length == 0) {
+						 $('#review_list').children('div').remove();
+						 $('#review_list').append('<div align="center"><strong style="color: #888888;position: relative;top: -52px;font-size: 15px;">아직 작성한 리뷰가 없습니다.</strong></div>')
+					 } else {
+						 $('#review_list').children('div').remove();
+					 for(var i=0;i<data.rlist.length;i++) {
+						 var src = data.rlist[i].prdtPath+data.rlist[i].prdtImg;
+						 for(var j=0;j<data.rc.length;j++){
+								if(data.rlist[i].prdtCode == data.rc[j].prdt_code){
+						 $('#review_list').append('<li class="reviews_index_gallery_review review1" style="width: 15.5%; height: 367px; font-size: 11px; border: 1px solid lightgray; border-radius: 2%; margin-right: -1.2%;margin-left:3%">'+
+										  '<input type="hidden" class="rv_no"  value="'+data.rlist[i].rvNo+'">'+
+										  '<div class="photo_review_thumbnail js-link-fullscreen-popup"data-url="/black-up.kr/reviews/180783/photo_review_popup?app=0&amp;iframe=1&amp;iframe_id=crema-reviews-2&amp;parent_url=http%3A%2F%2Fblack-up.kr%2Fboard%2Fproduct%2Flist.html%3Fboard_no%3D4&amp;parent_widget_id=29&amp;widget_env=100">'+
+										  '<div class="photo_review_thumbnail__thumbnail_container">'+
+										  '<ul>'+
+										  '<li class="photo_review_thumbnail__review_image_thumbnail">'+
+										  '<a onclick="review10(this)"><img class="js-review-image"alt="그레이 사고 너무 잘 입어서 블랙 롱 버전으로 재구매했" src="'+data.rlist[i].rvImage+'"style="width: 100%;height: 224px; opacity: 1; border-bottom: 2px solid lightgray;"></a>'+
+										  '</li>'+
+										  '</ul>'+
+										  '<div class="photo_review_thumbnail__review_info">'+
+										  '<div class="photo_review_thumbnail__media_count_indicator photo_review_thumbnail__media_count_indicator--total_count_1">'+
+										  '<div class="photo_review_thumbnail__media_count_indicator_dot"></div>'+
+										  '</div></div></div>'+
+										  '<div style="border-radius: 2%; width: 90%; margin-left: 5%;"class="photo_review_thumbnail__review_author_info">'+
+										  '<div style="margin-top: 2%; border-radius: 2%;" class="photo_review_thumbnail__review_title js-translate-review-message">'+
+										  ''+data.rlist[i].rvInfo+'</div>'+
+								          '<br>'+
+										  '<div style="margin-top: -2%; color: gray;"class="photo_review_thumbnail__date_name_container photo_review_thumbnail__date_name_container--show_created_at">'+
+										  '<div class="photo_review_thumbnail__author_name"style="float: left;">'+
+										  '<strong>'+data.rlist[i].memName+'</strong>'+
+										  '</div>'+
+									      '<div class="photo_review_thumbnail__created_at" style="position: relative; left: 5%;">'+data.rlist[i].rvDate+'</div>'+
+										  '<hr>'+
+										  '</div>'+
+										  '</div>'+
+										  '</div>'+
+									      '<div style="position: relative; top: -6%;" class="reviews_index_gallery_review__review_product js-link-iframe " data-url="http://www.black-up.kr/product/detail.html?cate_no=1&amp;product_no=10550">'+
+										  '<div class="reviews_index_gallery_review__review_product_thumbnail">'+
+										  '<img class="" alt="(BLACK UP) 호딘 트레이닝 팬츠" width="55" id="pImage" height="55" src="'+src+'"style="padding-right: 3%; opacity: 1; float: left;">'+
+										  '</div>'+
+										  '<div class="reviews_index_gallery_review__review_product_info">'+
+										  '<div class="reviews_index_gallery_review__product_info_title">'+
+										  '<a style="font-size:12px;" id="'+data.rlist[i].prdtCode+'" onclick="prdtGo(this.id);">'+data.rlist[i].prdtName+'</a></div>'+
+										  '<div class="reviews_index_gallery_review__product_info_feedbacks">'+
+										  '<span class="reviews_index_gallery_review__reviews_count" style="color: #c3b798;">리뷰<strong style="color: black;">'+data.rc[j].count+'</strong></span><br>'+
+										  '<span class="reviews_index_gallery_review__display_score" style="color: #c3b798;">평점 '+
+										  '<strong style="color: black;display:inline-block;"id="starArea'+i+'o">'+data.rlist[i].rvPoint+'</strong>&nbsp;</span>'+
+								          '</div></div></div></li>')
+
+						 var star1 = '<i class="fa fa-fw fa-star"></i>'
+						   	 var star2 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 var star3 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 var star4 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 var star5 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 if(data.rlist[i].rvPoint==1){
+						   	 $('#starArea'+i+'o').after(star1);
+						   	 }else if(data.rlist[i].rvPoint==2){
+						   		 $('#starArea'+i+'o').after(star2);
+						   	 }else if(data.rlist[i].rvPoint==3){
+						   		 $('#starArea'+i+'o').after(star3);
+						   	 }else if(data.rlist[i].rvPoint==4){
+						   		 $('#starArea'+i+'o').after(star4);
+						   	 }else if(data.rlist[i].rvPoint==5){
+						   		 $('#starArea'+i+'o').after(star5);
+						 }
+								}
+						 }
+					 }
+					}
+						},error:function() {
+							alert("에러임에러임");
+					}
+		});
+	  });
+
+	  </script>
+
+	<script>
+	  <!-- 카테고리 선택 스크립트 -->
+
+	  $('#category_ok').click(function() {
+
+
+
+
+
+		  var upNo = $('#category').val();
+			console.log(upNo);
+			$.ajax({
+				url : "CategorySelect.do",
+				data : { upNo : upNo},
+				dataType:"json",
+				success : function(data) {
+					 $('#review_list').children('li').remove();
+					 if(data.rlist.length == 0) {
+						 $('#review_list').children('div').remove();
+						 $('#review_list').append('<div align="center"><strong style="color: #888888;position: relative;top: -52px;font-size: 15px;">아직 작성한 리뷰가 없습니다.</strong></div>')
+					 } else {
+						 $('#review_list').children('div').remove();
+					 for(var i=0;i<data.rlist.length;i++) {
+						 var src = data.rlist[i].prdtPath+data.rlist[i].prdtImg;
+						 for(var j=0;j<data.rc.length;j++){
+								if(data.rlist[i].prdtCode == data.rc[j].prdt_code){
+						 $('#review_list').append('<li class="reviews_index_gallery_review review1" style="width: 15.5%; height: 367px; font-size: 11px; border: 1px solid lightgray; border-radius: 2%; margin-right: -1.2%;margin-left:3%">'+
+										  '<input type="hidden" class="rv_no"  value="'+data.rlist[i].rvNo+'">'+
+										  '<div class="photo_review_thumbnail js-link-fullscreen-popup"data-url="/black-up.kr/reviews/180783/photo_review_popup?app=0&amp;iframe=1&amp;iframe_id=crema-reviews-2&amp;parent_url=http%3A%2F%2Fblack-up.kr%2Fboard%2Fproduct%2Flist.html%3Fboard_no%3D4&amp;parent_widget_id=29&amp;widget_env=100">'+
+										  '<div class="photo_review_thumbnail__thumbnail_container">'+
+										  '<ul>'+
+										  '<li class="photo_review_thumbnail__review_image_thumbnail">'+
+										  '<a onclick="review10(this)"><img class="js-review-image"alt="그레이 사고 너무 잘 입어서 블랙 롱 버전으로 재구매했" src="'+data.rlist[i].rvImage+'"style="width: 100%; height: 224px; opacity: 1; border-bottom: 2px solid lightgray;"></a>'+
+										  '</li>'+
+										  '</ul>'+
+										  '<div class="photo_review_thumbnail__review_info">'+
+										  '<div class="photo_review_thumbnail__media_count_indicator photo_review_thumbnail__media_count_indicator--total_count_1">'+
+										  '<div class="photo_review_thumbnail__media_count_indicator_dot"></div>'+
+										  '</div></div></div>'+
+										  '<div style="border-radius: 2%; width: 90%; margin-left: 5%;"class="photo_review_thumbnail__review_author_info">'+
+										  '<div style="margin-top: 2%; border-radius: 2%;" class="photo_review_thumbnail__review_title js-translate-review-message">'+
+										  ''+data.rlist[i].rvInfo+'</div>'+
+								          '<br>'+
+										  '<div style="margin-top: -2%; color: gray;"class="photo_review_thumbnail__date_name_container photo_review_thumbnail__date_name_container--show_created_at">'+
+										  '<div class="photo_review_thumbnail__author_name"style="float: left;">'+
+										  '<strong>'+data.rlist[i].memName+'</strong>'+
+										  '</div>'+
+									      '<div class="photo_review_thumbnail__created_at" style="position: relative; left: 5%;">'+data.rlist[i].rvDate+'</div>'+
+										  '<hr>'+
+										  '</div>'+
+										  '</div>'+
+										  '</div>'+
+									      '<div style="position: relative; top: -6%;" class="reviews_index_gallery_review__review_product js-link-iframe " data-url="http://www.black-up.kr/product/detail.html?cate_no=1&amp;product_no=10550">'+
+										  '<div class="reviews_index_gallery_review__review_product_thumbnail">'+
+										  '<img class="" alt="(BLACK UP) 호딘 트레이닝 팬츠" width="55" id="pImage" height="55" src="'+src+'"style="padding-right: 3%; opacity: 1; float: left;">'+
+										  '</div>'+
+										  '<div class="reviews_index_gallery_review__review_product_info">'+
+										  '<div class="reviews_index_gallery_review__product_info_title">'+
+										  '<a style="font-size:12px;" id="'+data.rlist[i].prdtCode+'" onclick="prdtGo(this.id);">'+data.rlist[i].prdtName+'</a></div>'+
+										  '<div class="reviews_index_gallery_review__product_info_feedbacks">'+
+										  '<span class="reviews_index_gallery_review__reviews_count" style="color: #c3b798;">리뷰<strong style="color: black;">'+data.rc[j].count+'</strong></span><br>'+
+										  '<span class="reviews_index_gallery_review__display_score" style="color: #c3b798;">평점 '+
+										  '<strong style="color: black;display:inline-block;"id="starArea'+i+'o">'+data.rlist[i].rvPoint+'</strong>&nbsp;</span>'+
+								          '</div></div></div></li>')
+
+						 var star1 = '<i class="fa fa-fw fa-star"></i>'
+						   	 var star2 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 var star3 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 var star4 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 var star5 = '<i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i><i class="fa fa-fw fa-star"></i>'
+						   	 if(data.rlist[i].rvPoint==1){
+						   	 $('#starArea'+i+'o').after(star1);
+						   	 }else if(data.rlist[i].rvPoint==2){
+						   		 $('#starArea'+i+'o').after(star2);
+						   	 }else if(data.rlist[i].rvPoint==3){
+						   		 $('#starArea'+i+'o').after(star3);
+						   	 }else if(data.rlist[i].rvPoint==4){
+						   		 $('#starArea'+i+'o').after(star4);
+						   	 }else if(data.rlist[i].rvPoint==5){
+						   		 $('#starArea'+i+'o').after(star5);
+						 }
+								}
+						 }
+					 }
+					}
+						},error:function() {
+							alert("에러임에러임");
+					}
+		});
+	  })
+	  </script></code></pre>
+
+● JAVA
+
+<pre><code>
+	  /**
+		 * @내용 : 리뷰 페이지 이동
+		 * @param @return
+		 * @return String
+		 */
+		@RequestMapping("review.do")
+		public ModelAndView review(@RequestParam(value="currentPage", 
+		    required=false,defaultValue="1") int currentPage,ModelAndView mv,String Sort) {
+			MainDao mDao = new MainDao();
+			
+
+	   		int listCount = rService.selectListCount();
+	   		System.out.println("listCount:" + listCount);
+
+	   		MainPageInfo2 pi = MainPagination2.getPageInfo(currentPage, listCount);
+			
+			ArrayList<Review> rlist = new ArrayList<>();
+			ArrayList<Product> plist = rService.getBestList();
+			ArrayList<Product_color> pclist = rService.selectColorList1();
+			ArrayList<Product_opt> polist = rService.selectOptionBestList();
+			ArrayList<MainupCategory> ulist = rService.selectCategoryList();
+			ArrayList<Review_count> rc = rService.selectReviewCount();
+			
+			
+			
+			if(Sort.equals("like")) {
+				 rlist = rService.selectLikeSort(pi);
+			} else {
+			    rlist = rService.selectReviewList(pi);
+			}
+			System.out.println("rlist : " + rlist);
+			
+			ReviewPoint rp = new ReviewPoint();
+			
+			
+			
+			mv.addObject("rp", rp);
+			mv.addObject("Sort", Sort);
+			mv.addObject("rlist",rlist);
+			mv.addObject("plist",plist);
+			mv.addObject("polist",polist);
+			mv.addObject("pclist",pclist);
+			mv.addObject("ulist",ulist);
+			mv.addObject("rc",rc);
+			mv.addObject("pi",pi);
+
+
+			
+			mv.setViewName("review");
+
+	   		return mv;
+		}
+		
+		/**
+		 * @내용    : 리뷰 디테일 창
+		 * @param mv
+		 * @return
+		 * @throws IOException 
+		 */
+		@RequestMapping("reviewDetail.do")
+		public void reviewDetail(HttpSession session, HttpServletResponse response,int rv_no) throws IOException {
+			
+			Member m = (Member)session.getAttribute("loginMember");
+			
+			Like_Heart lh = new Like_Heart();
+			lh.setMemNo(m.getMemNo());
+			lh.setRvNo(rv_no);
+			lh.setLikeCheck("N");
+			
+			int result = rService.selectLikeCount(lh);
+			Like_Heart lhl = null;
+			if(result > 0) {
+				lhl = rService.selectLike(lh);
+			}else {
+				int result2 = rService.insertLike(lh);
+				lhl = rService.selectLike(lh);
+			}
+			
+			response.setContentType("application/json; charset=utf-8");
+			PrintWriter out = response.getWriter();
+			
+			System.out.println("rvNo: " + rv_no);
+			Review r = rService.selectReviewDetail(rv_no);
+			
+			
+			ArrayList<Review_Photo> ph = new ArrayList();
+			ph = rService.selectReviewPhoto(rv_no);
+			
+			System.out.println("ph:"+ ph);
+			System.out.println("r:" +r);
+			
+			Map hmap = new HashMap();
+			hmap.put("lhl", lhl);
+			hmap.put("r",r);
+			hmap.put("ph", ph);
+		
+		    
+		    
+		    new Gson().toJson(hmap,response.getWriter());
+			
+			
+		}
+		
+		/**
+		 * @throws IOException 
+		 * @내용    : 리뷰 좋아요
+		 */
+		@RequestMapping("reviewLike.do") 
+		public void reviewLike(HttpSession session, HttpServletResponse response,int rv_no, String likeCheck) throws IOException {
+			
+			System.out.println("rvvvvvv_no: " + rv_no);
+			System.out.println("likeccccc" + likeCheck);
+			
+			Member m = (Member)session.getAttribute("loginMember");
+			response.setContentType("application/json; charset=utf-8");
+			PrintWriter out = response.getWriter();
+			
+			Like_Heart lh = new Like_Heart();
+			lh.setMemNo(m.getMemNo());
+			lh.setRvNo(rv_no);
+			
+			
+			if(likeCheck.equals("N")) {
+				int result = rService.updateLikeCheck(lh);
+				int result2 = rService.updateLikeCount(rv_no);
+				System.out.println("1"+result);
+				System.out.println("2"+result2);
+			}else if(likeCheck.equals("Y")){
+				int result3 = rService.updateLikeCheck2(lh); 
+				int result4 = rService.updateLikeCount2(rv_no);
+				System.out.println("3"+result3);
+				System.out.println("4"+result4);
+			}
+			
+			
+			Review r = rService.selectReviewDetail(rv_no);
+			Like_Heart lhl = rService.selectLike(lh);
+			
+			System.out.println("r222232:"+r);
+			System.out.println("lhlll2ll2l2: " + lhl);
+			
+			Map hmap = new HashMap();
+			hmap.put("lhl", lhl);
+			hmap.put("r",r);
+			
+		    
+		    
+		    new Gson().toJson(hmap,response.getWriter());
+			
+			
+		}
+//		
+//		@RequestMapping("rList.do")
+//		public void getReplyList(HttpServletResponse response, int rvNo) {
+//			
+//			ArrayList<ReviewReply> rplist = rService.selectReplyList(rvNo);
+//			
+//			response.setContentType("appliction/json; charset=utf-8");
+//			
+//			
+//			Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
+//			
+//			gson.toJson(rplist,response.getWriter());
+//		}
+		
+		/**
+		 * @내용    : 리뷰 댓글 등록
+		 * @param rp
+		 * @return
+		 */
+		@RequestMapping("addReply.do")
+		@ResponseBody
+		public String addReply(String rvComment, int rv_no,HttpSession session) {
+			
+			Member m = (Member)session.getAttribute("loginMember");
+			ReviewReply rp = new ReviewReply();
+			rp.setMemNo(m.getMemNo());
+			rp.setRvComment(rvComment);
+		
+			rp.setRvNo(rv_no);
+			
+			int result = rService.insertReply(rp);
+			
+			
+			
+			if(result > 0) {
+				return "success";
+			}else {
+				return "fail";
+			}
+		}
+		
+		
+		/**
+		 * @내용    : 리뷰 댓글 리스트 뿌려주기
+		 * @param response
+		 * @param rv_no
+		 * @throws IOException
+		 */
+		@RequestMapping("rList.do") 
+		public void getReplyList(HttpServletResponse response,int rv_no) throws IOException {
+			
+			ArrayList<ReviewReply> rplist = rService.selectReplyList(rv_no);
+			
+			response.setContentType("appliction/json; charset=utf-8");
+			System.out.println("rplist:"+rplist);
+			
+			Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
+			
+			Map hmap = new HashMap();
+			hmap.put("rplist", rplist);
+			
+			
+			gson.toJson(hmap,response.getWriter());
+			
+			
+		}
+		
+		/**
+		 * @내용    : 리뷰 댓글 삭제기능
+		 * @param rvComment
+		 * @param rv_no
+		 * @param session
+		 * @return
+		 * @throws IOException 
+		 * @throws JsonIOException 
+		 */
+		@RequestMapping("DeleteReply.do")
+		public void DeleteReply(int rvcNo, int rv_no, HttpServletResponse response) throws JsonIOException, IOException {
+			
+			ReviewReply rp = new ReviewReply();
+		
+			rp.setRvcNo(rvcNo);
+			
+			int result = rService.DeleteReply(rp);
+			if(result >0) {
+				
+			
+			
+			ArrayList<ReviewReply> rplist = rService.selectReplyList(rv_no);
+			
+			response.setContentType("appliction/json; charset=utf-8");
+			System.out.println("rplist:"+rplist);
+			
+			Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
+			
+			Map hmap = new HashMap();
+			hmap.put("rplist", rplist);
+			
+			
+			gson.toJson(hmap,response.getWriter());
+			
+			} else {
+				System.out.println("에러당~");
+			}
+			
+		}
+		
+		/**
+		 * @내용    : 리뷰 신고기능
+		 * @param rv_no
+		 * @param rvcNo
+		 * @param response
+		 * @throws IOException 
+		 * @throws JsonIOException 
+		 */
+		@RequestMapping("WarningReply.do") 
+		public void WarningReply(int rv_no, int rvcNo, HttpServletResponse response) throws JsonIOException, IOException {
+			ReviewReply rp = new ReviewReply();
+			
+			rp.setRvcNo(rvcNo);
+			
+			int result = rService.WarningReply(rp);
+			
+			
+			if(result >0) {
+				
+				ArrayList<ReviewReply> rplist = rService.selectReplyList(rv_no);
+				
+				response.setContentType("appliction/json; charset=utf-8");
+				System.out.println("rplist:"+rplist);
+				
+				Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
+				
+				Map hmap = new HashMap();
+				hmap.put("rplist", rplist);
+				
+				
+				gson.toJson(hmap,response.getWriter());
+				
+				} else {
+					System.out.println("에러당~");
+				}
+		}
+		
+		/**
+		 * @내용    : 전체순/최신순/좋아요순 정렬
+		 * @param Sort
+		 * @param response
+		 * @throws JsonIOException
+		 * @throws IOException
+		 */
+		@RequestMapping("LikeSort.do")
+		public void LikeSort(@RequestParam(value="currentPage", 
+			    required=false,defaultValue="1")int currentPage,String Sort,HttpServletResponse response) throws JsonIOException, IOException {
+			
+			ArrayList<Review> rlist = new ArrayList();
+			ArrayList<Review_count> rc = rService.selectReviewCount();
+			
+
+	   		int listCount = rService.selectListCount();
+	   		System.out.println("listCount:" + listCount);
+
+	   		MainPageInfo2 pi = MainPagination2.getPageInfo(currentPage, listCount);
+			
+			if(Sort.equals("like")) {
+				rlist = rService.selectLikeSort(pi);
+			} else if(Sort.equals("date")) {
+				rlist = rService.selectDateSort(pi);
+			} else if(Sort.equals("point")) {
+				rlist = rService.selectAllSort(pi);
+			}
+			response.setContentType("appliction/json; charset=utf-8");
+			
+			
+			Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
+			
+			Map hmap = new HashMap();
+			hmap.put("rlist", rlist);
+			hmap.put("rc", rc);
+			hmap.put("pi", pi);
+			
+			gson.toJson(hmap,response.getWriter());
+			
+	
+		}
+		
+		/**
+		 * @내용    : 키 체크박스 값
+		 * @return
+		 * @throws IOException 
+		 * @throws JsonIOException 
+		 */
+		@RequestMapping("checkSort.do") 
+		public void checkSort(@RequestParam(value="currentPage", 
+			    required=false,defaultValue="1")int currentPage,int optionHeight, HttpServletResponse response,HttpSession session) throws JsonIOException, IOException {
+			
+			ArrayList<Review> rlist = new ArrayList<Review>();
+			ArrayList<Review_count> rc = rService.selectReviewCount();
+			
+			int listCount = rService.selectListCount();
+	   		System.out.println("listCount:" + listCount);
+
+	   		MainPageInfo2 pi = MainPagination2.getPageInfo(currentPage, listCount);
+			
+			rlist = rService.selectCheckSort(pi,optionHeight);
+			
+		
+			response.setContentType("appliction/json; charset=utf-8");
+			
+			
+			Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
+			
+			Map hmap = new HashMap();
+			hmap.put("rlist", rlist);
+			hmap.put("rc", rc);
+			hmap.put("pi", pi);
+			
+			
+			gson.toJson(hmap,response.getWriter());
+			
+		}
+		
+		/**
+		 * @내용    : 몸무게 정렬
+		 * @param optionWeight
+		 * @param response
+		 * @param session
+		 * @throws IOException 
+		 * @throws JsonIOException 
+		 */
+		@RequestMapping("WeightSort.do")
+		public void WeightSort(@RequestParam(value="currentPage", 
+			    required=false,defaultValue="1")int currentPage,int optionWeight, HttpServletResponse response, HttpSession session) throws JsonIOException, IOException {
+			ArrayList<Review> rlist = new ArrayList<Review>();
+			ArrayList<Review_count> rc = rService.selectReviewCount();
+			
+			int listCount = rService.selectListCount();
+	   		System.out.println("listCount:" + listCount);
+
+	   		MainPageInfo2 pi = MainPagination2.getPageInfo(currentPage, listCount);
+			
+			rlist = rService.selectWeightSort(pi,optionWeight);
+			
+		
+			response.setContentType("appliction/json; charset=utf-8");
+			
+			
+			Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
+			
+			Map hmap = new HashMap();
+			hmap.put("rlist", rlist);
+			hmap.put("rc", rc);
+			hmap.put("pi",pi);
+			
+			gson.toJson(hmap,response.getWriter());
+		}
+		
+		/**
+		 * @내용    : 사이즈 정렬
+		 * @param optionSize
+		 * @param response
+		 * @param session
+		 * @throws JsonIOException
+		 * @throws IOException
+		 */
+		@RequestMapping("SizeSort.do")
+		public void SizeSort(@RequestParam(value="currentPage", 
+			    required=false,defaultValue="1")int currentPage,int optionSize, HttpServletResponse response, HttpSession session) throws JsonIOException, IOException {
+			
+			ArrayList<Review> rlist = new ArrayList<Review>();
+			ArrayList<Review_count> rc = rService.selectReviewCount();
+			
+			int listCount = rService.selectListCount();
+	   		System.out.println("listCount:" + listCount);
+
+	   		MainPageInfo2 pi = MainPagination2.getPageInfo(currentPage, listCount);
+			
+			
+			rlist = rService.selectSizeSort(pi,optionSize);
+			
+		
+			response.setContentType("appliction/json; charset=utf-8");
+			
+			
+			Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
+			
+			Map hmap = new HashMap();
+			hmap.put("rlist", rlist);
+			hmap.put("rc", rc);
+			hmap.put("pi", pi);
+			
+			gson.toJson(hmap,response.getWriter());
+		}
+		
+		/**
+		 * @내용    : 셀렉트박스 카테고리 
+		 * @param upNo
+		 * @param response
+		 * @param session
+		 * @throws IOException 
+		 * @throws JsonIOException 
+		 */
+		@RequestMapping("CategorySelect.do")
+		public void CategorySelect(@RequestParam(value="currentPage", 
+			    required=false,defaultValue="1") int currentPage, int upNo, HttpServletResponse response, HttpSession session) throws JsonIOException, IOException {
+			ArrayList<Review> rlist = new ArrayList<Review>();
+			ArrayList<Review_count> rc = rService.selectReviewCount();
+			
+
+	   		int listCount = rService.selectListCount();
+
+
+	   		MainPageInfo2 pi = MainPagination2.getPageInfo(currentPage, listCount);
+	
+			if(upNo == 0) {
+				 rlist = rService.selectReviewList(pi);
+			} else {
+
+				rlist = rService.selectCategoryReview(pi,upNo);
+			}
+			
+			response.setContentType("appliction/json; charset=utf-8");
+			
+			
+			Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
+			
+			Map hmap = new HashMap();
+			hmap.put("rlist", rlist);
+			hmap.put("rc", rc);
+			hmap.put("pi", pi);
+			
+			
+			
+			gson.toJson(hmap,response.getWriter());
+		}
+		
+	
+		
+}
+
+
+</code></pre>
