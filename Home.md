@@ -1,6 +1,6 @@
 # 주요기능
 * [로그인](https://github.com/moon-th/FinalProject_Ot/wiki/Login)(암호화/복호화)
-* 아이디찾기/비밀번호 찾기(이메일 인증)
+* [아아디/비밀번호찾기](https://github.com/moon-th/FinalProject_Ot/wiki/%EC%95%84%EC%9D%B4%EB%94%94-%EB%B9%84%EB%B0%80%EB%B2%88%ED%98%B8-%EC%B0%BE%EA%B8%B0)(이메일 인증)
 * 회원가입(아이디 중복검사)
 * 출석체크(캘린더)
 * 상품게시판
